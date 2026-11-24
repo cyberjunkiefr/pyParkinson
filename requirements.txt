@@ -5,3 +5,7 @@ numpy>=1.26
 faster-whisper>=1.0
 pyusb>=1.2
 libusb-package>=1.0.26
+
+# Optionnel : accélération GPU NVIDIA pour faster-whisper (~1 Go)
+# nvidia-cublas-cu12
+# nvidia-cudnn-cu12==9.*

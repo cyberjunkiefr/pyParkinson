@@ -5,9 +5,33 @@ Le modèle est téléchargé automatiquement au premier lancement puis mis en ca
 
 from __future__ import annotations
 
+import os
+import sys
 import threading
+from pathlib import Path
 
 import numpy as np
+
+
+def _add_nvidia_dll_dirs() -> None:
+    """Rend visibles les DLL CUDA installées via pip (nvidia-cublas-cu12, nvidia-cudnn-cu12)."""
+    if sys.platform != "win32":
+        return
+    for base in map(Path, sys.path):
+        nvidia = base / "nvidia"
+        if not nvidia.is_dir():
+            continue
+        for bin_dir in nvidia.glob("*/bin"):
+            try:
+                os.add_dll_directory(str(bin_dir))
+            except OSError:
+                pass
+            os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+
+
+def _is_cuda_error(exc: Exception) -> bool:
+    msg = str(exc).lower()
+    return any(k in msg for k in ("cublas", "cudnn", "cuda", ".dll", "cannot be loaded"))
 
 
 class SpeechToText:
@@ -24,6 +48,7 @@ class SpeechToText:
         with self._lock:
             if self._model is not None:
                 return
+            _add_nvidia_dll_dirs()
             from faster_whisper import WhisperModel
 
             try:
@@ -31,7 +56,23 @@ class SpeechToText:
             except Exception:
                 self._model = WhisperModel(self.model_size, device="cpu", compute_type="int8")
 
+    def _use_cpu(self) -> None:
+        from faster_whisper import WhisperModel
+
+        with self._lock:
+            self._model = WhisperModel(self.model_size, device="cpu", compute_type="int8")
+
     def transcribe(self, audio: np.ndarray) -> str:
+        try:
+            return self._transcribe(audio)
+        except RuntimeError as exc:
+            # GPU détecté mais bibliothèques CUDA (cuBLAS/cuDNN) absentes : repli sur le CPU.
+            if not _is_cuda_error(exc):
+                raise
+            self._use_cpu()
+            return self._transcribe(audio)
+
+    def _transcribe(self, audio: np.ndarray) -> str:
         if audio.size < 1600:  # moins de 0,1 s
             return ""
         self.load()
