@@ -12,6 +12,21 @@ python -m venv .venv
 
 The first start downloads the Whisper speech model (`small`, ~460 MB) into the Hugging Face cache.
 
+## Windows installer
+
+```powershell
+.venv\Scripts\python -m pip install pyinstaller
+winget install JRSoftware.InnoSetup
+pwsh installeruild.ps1          # -> dist\ParkinsonAide-Setup-<version>.exe (~95 MB)
+```
+
+The installer is CPU-only (NVIDIA libraries are not bundled) and installs per user without admin rights.
+The Whisper model is downloaded on first start. When installed, phrase files go to `Documents\ParkinsonAide`.
+The version comes from `parkinsonaide/__init__.py`.
+
+GPU acceleration when running from source: `.venv\Scripts\pip install nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"`.
+Without them the app falls back to the CPU automatically.
+
 ## Usage
 
 - **Record (red)**: hold the button while reading Phrase1 aloud. Recording stops 0.5 s after release,

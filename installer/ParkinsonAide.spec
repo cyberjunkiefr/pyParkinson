@@ -1,0 +1,41 @@
+# -*- mode: python ; coding: utf-8 -*-
+# Construction : .venv\Scripts\pyinstaller installer\ParkinsonAide.spec --noconfirm
+# Version CPU : les bibliothèques NVIDIA (~2 Go) ne sont pas incluses ; le modèle Whisper
+# est téléchargé au premier lancement.
+from pathlib import Path
+
+from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
+
+root = Path(SPECPATH).parent
+
+datas = [
+    (str(root / "icons"), "icons"),
+    (str(root / "phrases" / "phrases_exemple.txt"), "phrases"),
+]
+datas += collect_data_files("faster_whisper")      # modèle VAD silero (onnx)
+datas += collect_data_files("libusb_package")
+binaries = collect_dynamic_libs("ctranslate2") + collect_dynamic_libs("libusb_package")
+
+a = Analysis(
+    [str(root / "installer" / "launch.py")],
+    pathex=[str(root)],
+    binaries=binaries,
+    datas=datas,
+    hiddenimports=["parkinsonaide"],
+    excludes=[
+        "nvidia", "torch", "tkinter", "matplotlib",
+        "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.QtWebEngineQuick",
+        "PySide6.QtPdf", "PySide6.QtPdfWidgets", "PySide6.Qt3DCore", "PySide6.QtQuick",
+        "PySide6.QtQml", "PySide6.QtCharts", "PySide6.QtDataVisualization", "PySide6.QtMultimedia",
+    ],
+    noarchive=False,
+)
+pyz = PYZ(a.pure)
+exe = EXE(
+    pyz, a.scripts, [],
+    exclude_binaries=True,
+    name="ParkinsonAide",
+    console=False,
+    icon=str(root / "installer" / "ParkinsonAide.ico"),
+)
+coll = COLLECT(exe, a.binaries, a.datas, name="ParkinsonAide")

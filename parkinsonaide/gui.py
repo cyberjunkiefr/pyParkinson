@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import html
+import shutil
+import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
@@ -22,6 +24,17 @@ from .stt import SpeechToText
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "icons"
+FROZEN = getattr(sys, "frozen", False)
+
+
+def phrases_dir() -> Path:
+    """Dossier des fichiers de phrases : le projet en développement, Documents une fois installé
+    (le dossier d'installation n'est pas forcément modifiable)."""
+    if not FROZEN:
+        return ROOT / "phrases"
+    d = Path.home() / "Documents" / "ParkinsonAide"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
 LAST_RECORDING = app_dir() / "derniere_prise.wav"
 STOP_DELAY_MS = 500
 NB_FIELDS = 6
@@ -262,7 +275,10 @@ class MainWindow(QMainWindow):
         last = Path(self.settings.last_file) if self.settings.last_file else None
         if last and last.is_file() and self._try_load(last, quiet=True):
             return
-        example = ROOT / "phrases" / "phrases_exemple.txt"
+        example = phrases_dir() / "phrases_exemple.txt"
+        bundled = ROOT / "phrases" / "phrases_exemple.txt"
+        if not example.is_file() and bundled.is_file():
+            shutil.copyfile(bundled, example)
         if not example.is_file():
             example = app_dir() / "phrases_exemple.txt"
             example.write_text("\n".join(DEFAULT_PHRASES) + "\n", encoding="utf-8")
@@ -313,7 +329,7 @@ class MainWindow(QMainWindow):
     def _file_open(self) -> None:
         if self.busy or not self._confirm_discard():
             return
-        start = str(self.file.path.parent) if self.file.path else str(ROOT)
+        start = str(self.file.path.parent) if self.file.path else str(phrases_dir())
         path, _ = QFileDialog.getOpenFileName(self, "Ouvrir un fichier de phrases", start,
                                               "Fichiers texte (*.txt);;Tous les fichiers (*)")
         if path:
@@ -334,7 +350,7 @@ class MainWindow(QMainWindow):
         return True
 
     def _file_save_as(self) -> bool:
-        start = str(self.file.path) if self.file.path else str(ROOT / "phrases" / "nouvelles_phrases.txt")
+        start = str(self.file.path) if self.file.path else str(phrases_dir() / "nouvelles_phrases.txt")
         path, _ = QFileDialog.getSaveFileName(self, "Enregistrer le fichier de phrases", start,
                                               "Fichiers texte (*.txt);;Tous les fichiers (*)")
         if not path:
