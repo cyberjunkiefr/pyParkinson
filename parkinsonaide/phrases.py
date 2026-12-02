@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-DEFAULT_PHRASES = [
+DEFAULT_PHRASES_FR = [
     "Bonjour, je m'appelle Marie et j'habite à Paris.",
     "Il fait beau aujourd'hui, allons nous promener.",
     "Le chat dort tranquillement sur le canapé.",
@@ -18,6 +18,24 @@ DEFAULT_PHRASES = [
     "Le facteur apporte le courrier à dix heures.",
     "Demain, nous irons voir nos amis à la campagne.",
 ]
+
+DEFAULT_PHRASES_NL = [
+    "Goedemorgen, ik heet Anna en ik woon in Utrecht.",
+    "Het is mooi weer vandaag, laten we gaan wandelen.",
+    "De kat slaapt rustig op de bank.",
+    "Ik wil graag een bruin brood en twee krentenbollen, alstublieft.",
+    "De kinderen spelen na school in de tuin.",
+    "Mijn broer neemt elke ochtend de trein.",
+    "Op zaterdagochtend gaan wij naar de markt.",
+    "De groentesoep is klaar, kom maar eten.",
+    "Kunt u wat harder praten, alstublieft?",
+    "Ik luister graag naar muziek terwijl ik een boek lees.",
+    "De postbode brengt de brieven om tien uur.",
+    "Morgen gaan we onze vrienden op het platteland bezoeken.",
+]
+
+# Phrases d'exemple par langue / Voorbeeldzinnen per taal
+DEFAULT_PHRASES = {"fr": DEFAULT_PHRASES_FR, "nl": DEFAULT_PHRASES_NL}
 
 
 class PhraseFile:

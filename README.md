@@ -1,7 +1,20 @@
 # ParkinsonAide — why, where and how
 
-ParkinsonAide is a small Windows desktop app for practising speech at home. You read a French phrase
-aloud, the app transcribes what it heard, and it shows which words came through and gives a score.
+ParkinsonAide is a small Windows desktop app for practising speech at home. You read a French or Dutch
+phrase aloud, the app transcribes what it heard, and it shows which words came through and gives a score.
+
+**Language**: the *Langue / Taal* menu switches between French and Dutch. The choice sets both the
+interface text and the speech-recognition language, and is remembered. If the example phrase file is
+open, it is swapped for the example in the other language (`phrases_exemple.txt` / `zinnen_voorbeeld.txt`).
+
+**Keyboard**: the four buttons can also be used with the arrow keys:
+
+| Key | Button | Action |
+|---|---|---|
+| ← Left (hold) | Record | records while held, stops 0.5 s after release |
+| → Right | Play | plays the last recording |
+| ↓ Down | Down | previous phrase (on key release) |
+| ↑ Up | Up | next phrase (on key release) |
 
 For installation and the button-by-button reference, see [README_v1.md](README_v1.md). This document covers
 **why** the app exists, **where** it runs and keeps its data, and **how** it works inside.
@@ -37,7 +50,7 @@ without needing someone else in the room.
 | Choice | Reason |
 |---|---|
 | **Hold-to-talk button** | One simple gesture with no menus. Recording continues 0.5 s after release so the last word isn't cut off. |
-| **Large text, few buttons, French UI** | Built for elderly users and users with reduced motor control. |
+| **Large text, few buttons (or arrow keys), French or Dutch UI** | Built for elderly users and users with reduced motor control. |
 | **Known phrase list** | The score is only meaningful when the target is known. Therapists or relatives can write phrase files that target specific sounds. |
 | **No "hint" to the recogniser** | Whisper is **not** given the expected sentence (`initial_prompt`). Hinting would make it "hear" words that weren't clearly spoken, which would defeat the purpose. |
 | **Offline, open-source STT** | Audio never leaves the PC (privacy), there are no subscriptions, and it works without internet after the first model download. |
@@ -76,7 +89,7 @@ without needing someone else in the room.
 |---|---|
 | `parkinsonaide/` | Application source code (see [How](#how-it-works)) |
 | `installer/` | PyInstaller spec, Inno Setup script, `build.ps1` |
-| `phrases/` | Example phrase file (`phrases_exemple.txt`) |
+| `phrases/` | Example phrase files (`phrases_exemple.txt` French, `zinnen_voorbeeld.txt` Dutch) |
 | `icons/`, `pictures/` | Button icons and the GUI mock-up |
 | `Docs/FD.md` | Original functional specification |
 | `Docs/` | XVF3800 user guide, `xvf_host` usage and sample scripts, ReSpeaker Console installer |
@@ -140,7 +153,7 @@ is connected and show its version. The audio itself goes through the normal Wind
   to `large-v3` in *Réglages*.
 - The model is loaded **in a background thread** at startup and downloaded into the Hugging Face
   cache on first use.
-- Settings used: `language="fr"`, `beam_size=5`, `vad_filter=True` (skips silence),
+- Settings used: `language="fr"` or `"nl"` (from the *Langue / Taal* menu), `beam_size=5`, `vad_filter=True` (skips silence),
   `condition_on_previous_text=False`, `compute_type="int8"`.
 - **GPU with automatic CPU fallback**: `device="auto"` uses CUDA when it's present. If the NVIDIA
   libraries (cuBLAS / cuDNN) are missing, loading or transcribing raises a CUDA/DLL error. The app
@@ -174,8 +187,8 @@ is connected and show its version. The audio itself goes through the normal Wind
 
 ### 6. Settings: `parkinsonaide/settings.py`
 
-`%APPDATA%\ParkinsonAide\settings.json` stores the last phrase file, the chosen microphone and the
-model size.
+`%APPDATA%\ParkinsonAide\settings.json` stores the last phrase file, the chosen microphone, the
+model size and the language (`fr` / `nl`). All interface text lives in `parkinsonaide/i18n.py`.
 
 ---
 
