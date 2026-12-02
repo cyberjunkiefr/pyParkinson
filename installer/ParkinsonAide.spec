@@ -11,6 +11,7 @@ root = Path(SPECPATH).parent
 datas = [
     (str(root / "icons"), "icons"),
     (str(root / "phrases" / "phrases_exemple.txt"), "phrases"),
+    (str(root / "phrases" / "zinnen_voorbeeld.txt"), "phrases"),
 ]
 datas += collect_data_files("faster_whisper")      # modèle VAD silero (onnx)
 datas += collect_data_files("libusb_package")

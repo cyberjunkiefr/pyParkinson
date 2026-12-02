@@ -31,13 +31,19 @@ The field  Speech contains 4 buttons:
 
 ##### The Record button
 
-The patient must click and hold this button to start recording and while holding the button the patient must read out loud the sentence in the field Phrase1. When he is  done he can release the button this stops the recording 0.5sec later and stores the recorded audio. At the same time a speech-to-text app will convert the audio to text and show it in the field Speech. The app will then compare the words in the sentence from Phrase1 with the text in the field Speech and give a score of 0% to 100%. where 0% means no words match and 100% all the words match.  The score is shown in the field Speech.
+Action: MouseClick on button or keyboard key "Left arrow ".
+
+The patient must click and hold this button to start recording and while holding the button the patient must read out loud the sentence in th field Phrase1. When he is  done he can release the button this stops the recording 0.5sec later and stores the recorded audio. At the same time a speecto-text app will convert the audio to text and show it in the field Speech. The app will then compare the words in the sentence from Phrase1 with the text in the field Speech and give a score of 0% to 100%. where 0% means no words match and 100% all the words match.  The score is shown in the field Speech.
 
 ##### The  Play button
+
+Action: MouseClick on button or keyboard key "Right arrow ".
 
 This button lets you play the last recorded audio file.
 
 ##### The Down button
+
+Action: MouseClick on button or keyboard key "Down arrow ".
 
 This button lets you shift the sentence from text file in the Phrase fields. The shift happens on the release of the button.
 
@@ -50,6 +56,8 @@ Phrase6 contains sentence 12                                                    
 The button is disabled when sentence 1 is in Phrase1   
 
 ##### The Up button
+
+Action: MouseClick on button or keyboard key "Up arrow ".
 
 This button lets you shift the sentence from text file in the Phrase fields. The shift happens on the release of the button.
 
@@ -73,9 +81,9 @@ Information about the configuration Seeed studio ReSpeaker XVF3800 microphone ca
 
 - \Docs\respeaker_get_doa.py
 
-  The API that handels the speech-to-text part must be open source and be able to handel french language.
+  The API that handels the speech-to-text part must be open source and be able to handle french and dutch language.
 
-  All text in the program must be in french
+  All text in the program must be in french and dutch
 
   When moving the sentences with the up and down buttons, the result of the speech-to-text will also move and text and the score will be remembered- This memory will reset at startup or loading of a new text file.   .
 

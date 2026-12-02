@@ -25,6 +25,8 @@ class Settings:
     model_size: str = "small"
     # Nom (ou partie du nom) du périphérique d'entrée ; vide = recherche du XVF3800 puis défaut
     input_device: str = ""
+    # Langue de l'interface et de la reconnaissance vocale : "fr" ou "nl"
+    language: str = "fr"
     extra: dict = field(default_factory=dict)
 
     @classmethod

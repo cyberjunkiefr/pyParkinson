@@ -9,14 +9,15 @@ import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QObject, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QActionGroup, QFont, QIcon, QKeySequence
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
     QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
-    QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
+    QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
 )
 
-from . import audio, xvf3800
+from . import audio, i18n, xvf3800
+from .i18n import tr
 from .phrases import DEFAULT_PHRASES, PhraseFile
 from .scoring import ScoreResult, score_words, token_status
 from .settings import Settings, app_dir
@@ -35,12 +36,18 @@ def phrases_dir() -> Path:
     d = Path.home() / "Documents" / "ParkinsonAide"
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
 LAST_RECORDING = app_dir() / "derniere_prise.wav"
 STOP_DELAY_MS = 500
 NB_FIELDS = 6
-MODEL_SIZES = [("tiny", "Très rapide (tiny)"), ("base", "Rapide (base)"),
-               ("small", "Équilibré (small)"), ("medium", "Précis (medium)"),
-               ("large-v3", "Très précis (large-v3)")]
+MODEL_SIZES = ["tiny", "base", "small", "medium", "large-v3"]
+
+# Touches du clavier : ← enregistrer (maintenir), → écouter, ↓ phrase précédente, ↑ phrase suivante.
+KEY_RECORD = Qt.Key_Left
+KEY_PLAY = Qt.Key_Right
+KEY_DOWN = Qt.Key_Down
+KEY_UP = Qt.Key_Up
 
 COLOR_OK = "#1b8a3a"
 COLOR_PARTIAL = "#d07a00"
@@ -59,16 +66,6 @@ QPushButton#iconBtn:disabled { background: transparent; }
 QPushButton#recordBtn { border: none; background: transparent; border-radius: 10px; padding: 2px; }
 QPushButton#recordBtn[recording="true"] { background: #ffd0d0; }
 """
-
-TIPS = (
-    "<b style='font-size:15pt'>Conseils pour l'exercice</b><br><br>"
-    "• Inspirez bien avant chaque phrase.<br>"
-    "• Parlez plus fort que d'habitude : ce qui vous semble « trop fort » "
-    "est souvent juste le bon volume.<br>"
-    "• Faites-le tous les jours, 10 à 15 minutes, debout ou bien assis droit.<br>"
-    "• Un orthophoniste peut proposer un programme adapté (par exemple la méthode "
-    "LSVT LOUD, conçue pour la maladie de Parkinson)."
-)
 
 
 @dataclass
@@ -107,18 +104,18 @@ def make_label(point_size: int) -> QLabel:
 class EditPhrasesDialog(QDialog):
     def __init__(self, phrases: list[str], parent: QWidget | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle("Modifier les phrases")
+        self.setWindowTitle(tr("edit_title"))
         self.resize(760, 560)
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel("Une phrase par ligne. Les lignes vides sont ignorées."))
+        lay.addWidget(QLabel(tr("edit_hint")))
         self.editor = QPlainTextEdit("\n".join(phrases))
         f = self.editor.font()
         f.setPointSize(13)
         self.editor.setFont(f)
         lay.addWidget(self.editor)
         buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
-        buttons.button(QDialogButtonBox.Ok).setText("Valider")
-        buttons.button(QDialogButtonBox.Cancel).setText("Annuler")
+        buttons.button(QDialogButtonBox.Ok).setText(tr("ok"))
+        buttons.button(QDialogButtonBox.Cancel).setText(tr("cancel"))
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
         lay.addWidget(buttons)
@@ -131,23 +128,28 @@ class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.settings = Settings.load()
+        self.settings.language = i18n.set_language(self.settings.language)
         self.file = PhraseFile()
         self.top = 0                                   # index de la phrase affichée dans Phrase1
         self.results: dict[int, PhraseResult] = {}     # mémoire des résultats par phrase
         self.recorder = audio.Recorder()
-        self.stt = SpeechToText(self.settings.model_size)
+        self.stt = SpeechToText(self.settings.model_size, self.settings.language)
         self.worker = Worker()
         self.worker.model_loaded.connect(self._on_model_loaded)
         self.worker.transcribed.connect(self._on_transcribed)
         self.busy = False          # enregistrement ou analyse en cours
         self.record_index = 0
         self.status_text = ""
+        self.mic_info = ""
+        self.key_recording = False  # enregistrement démarré avec la touche ←
 
         self.setWindowTitle("ParkinsonAide")
         self.setStyleSheet(STYLE)
         self.resize(980, 1040)
+        self.setFocusPolicy(Qt.StrongFocus)
         self._build_ui()
         self._build_menus()
+        self._retranslate()
         self._select_microphone(self.settings.input_device, initial=True)
         self._load_initial_file()
         self._load_model_async()
@@ -176,14 +178,14 @@ class MainWindow(QMainWindow):
                 root.addWidget(self._build_speech_box())
 
         bottom = QHBoxLayout()
-        tips = QLabel(TIPS)
-        tips.setObjectName("tips")
-        tips.setWordWrap(True)
-        tips.setTextFormat(Qt.RichText)
-        f = tips.font()
+        self.tips_label = QLabel()
+        self.tips_label.setObjectName("tips")
+        self.tips_label.setWordWrap(True)
+        self.tips_label.setTextFormat(Qt.RichText)
+        f = self.tips_label.font()
         f.setPointSize(13)
-        tips.setFont(f)
-        bottom.addWidget(tips, 3)
+        self.tips_label.setFont(f)
+        bottom.addWidget(self.tips_label, 3)
 
         score_frame, score_lay = make_box("scoreBox")
         score_frame.setFixedWidth(300)
@@ -199,13 +201,12 @@ class MainWindow(QMainWindow):
 
         self.statusBar().setStyleSheet("background: #8f8f8f; color: white;")
 
-    def _icon_button(self, icon: str, tip: str, name: str = "iconBtn") -> QPushButton:
+    def _icon_button(self, icon: str, name: str = "iconBtn") -> QPushButton:
         b = QPushButton()
         b.setObjectName(name)
         b.setIcon(QIcon(str(ICONS / icon)))
         b.setIconSize(QSize(58, 58))
         b.setFixedSize(68, 68)
-        b.setToolTip(tip)
         b.setCursor(Qt.PointingHandCursor)
         b.setFocusPolicy(Qt.NoFocus)
         return b
@@ -216,11 +217,10 @@ class MainWindow(QMainWindow):
         self.speech_label = make_label(17)
         lay.addWidget(self.speech_label, 1)
 
-        self.btn_record = self._icon_button(
-            "record.png", "Maintenir appuyé pendant la lecture de la phrase", "recordBtn")
-        self.btn_play = self._icon_button("play-button.png", "Écouter le dernier enregistrement")
-        self.btn_down = self._icon_button("down-arrow.png", "Phrase précédente")
-        self.btn_up = self._icon_button("up-arrow.png", "Phrase suivante")
+        self.btn_record = self._icon_button("record.png", "recordBtn")
+        self.btn_play = self._icon_button("play-button.png")
+        self.btn_down = self._icon_button("down-arrow.png")
+        self.btn_up = self._icon_button("up-arrow.png")
         for b in (self.btn_record, self.btn_play, self.btn_down, self.btn_up):
             lay.addWidget(b, 0, Qt.AlignVCenter)
 
@@ -233,68 +233,168 @@ class MainWindow(QMainWindow):
         return frame
 
     def _build_menus(self) -> None:
-        m_file = self.menuBar().addMenu("&Fichier")
-        for text, slot, key in (
-            ("&Nouveau…", self._file_new, QKeySequence.New),
-            ("&Ouvrir…", self._file_open, QKeySequence.Open),
-            ("&Enregistrer", self._file_save, QKeySequence.Save),
-            ("Enregistrer &sous…", self._file_save_as, QKeySequence.SaveAs),
+        self.menuBar().clear()
+        for menu in self.menuBar().findChildren(QMenu, options=Qt.FindDirectChildrenOnly):
+            menu.deleteLater()
+        m_file = self.menuBar().addMenu(tr("menu_file"))
+        for key_text, slot, key in (
+            ("act_new", self._file_new, QKeySequence.New),
+            ("act_open", self._file_open, QKeySequence.Open),
+            ("act_save", self._file_save, QKeySequence.Save),
+            ("act_save_as", self._file_save_as, QKeySequence.SaveAs),
             (None, None, None),
-            ("&Modifier les phrases…", self._file_edit, QKeySequence("Ctrl+M")),
+            ("act_edit", self._file_edit, QKeySequence("Ctrl+M")),
             (None, None, None),
-            ("&Quitter", self.close, QKeySequence.Quit),
+            ("act_quit", self.close, QKeySequence.Quit),
         ):
-            if text is None:
+            if key_text is None:
                 m_file.addSeparator()
                 continue
-            act = QAction(text, self)
+            act = QAction(tr(key_text), self)
             act.setShortcut(key)
             act.triggered.connect(slot)
             m_file.addAction(act)
 
-        m_settings = self.menuBar().addMenu("&Réglages")
-        self.mic_menu = m_settings.addMenu("&Microphone")
+        m_settings = self.menuBar().addMenu(tr("menu_settings"))
+        self.mic_menu = m_settings.addMenu(tr("menu_mic"))
         self.mic_menu.aboutToShow.connect(self._fill_mic_menu)
 
-        model_menu = m_settings.addMenu("Modèle de &reconnaissance vocale")
-        group = QActionGroup(self)
-        for size, label in MODEL_SIZES:
-            act = QAction(label, self, checkable=True)
+        model_menu = m_settings.addMenu(tr("menu_model"))
+        group = QActionGroup(model_menu)
+        for size in MODEL_SIZES:
+            act = QAction(tr(f"model_{size}"), model_menu, checkable=True)
             act.setChecked(size == self.settings.model_size)
             act.triggered.connect(lambda _=False, s=size: self._change_model(s))
             group.addAction(act)
             model_menu.addAction(act)
 
-        m_help = self.menuBar().addMenu("&Aide")
-        about = QAction("À &propos", self)
+        lang_menu = self.menuBar().addMenu(tr("menu_language"))
+        group = QActionGroup(lang_menu)
+        for code, name in i18n.LANGUAGES:
+            act = QAction(name, lang_menu, checkable=True)
+            act.setChecked(code == self.settings.language)
+            # Différé : le menu est reconstruit, il ne doit pas être détruit pendant son propre signal.
+            act.triggered.connect(
+                lambda _=False, c=code: QTimer.singleShot(0, lambda: self._change_language(c)))
+            group.addAction(act)
+            lang_menu.addAction(act)
+
+        m_help = self.menuBar().addMenu(tr("menu_help"))
+        about = QAction(tr("act_about"), self)
         about.triggered.connect(self._about)
         m_help.addAction(about)
+
+    def _retranslate(self) -> None:
+        """Textes fixes de la fenêtre dans la langue courante."""
+        self.btn_record.setToolTip(tr("tip_record"))
+        self.btn_play.setToolTip(tr("tip_play"))
+        self.btn_down.setToolTip(tr("tip_down"))
+        self.btn_up.setToolTip(tr("tip_up"))
+        self.tips_label.setText(tr("tips"))
+
+    # ------------------------------------------------------------------ clavier
+    def _key_button(self, key: int) -> QPushButton | None:
+        return {KEY_RECORD: self.btn_record, KEY_PLAY: self.btn_play,
+                KEY_DOWN: self.btn_down, KEY_UP: self.btn_up}.get(key)
+
+    def keyPressEvent(self, event) -> None:  # noqa: N802
+        btn = self._key_button(event.key())
+        mods = Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier
+        if btn is None or event.modifiers() & mods:
+            super().keyPressEvent(event)
+            return
+        event.accept()
+        if event.isAutoRepeat() or not btn.isEnabled():
+            return
+        btn.setDown(True)   # même aspect qu'un clic de souris
+        if btn is self.btn_record:
+            self._on_record_pressed()
+            self.key_recording = self.recorder.recording
+            if not self.key_recording:
+                btn.setDown(False)
+
+    def keyReleaseEvent(self, event) -> None:  # noqa: N802
+        btn = self._key_button(event.key())
+        if btn is None:
+            super().keyReleaseEvent(event)
+            return
+        event.accept()
+        if event.isAutoRepeat() or not btn.isDown():
+            return
+        btn.setDown(False)
+        # Comme pour la souris, l'action a lieu au relâchement de la touche.
+        if btn is self.btn_record:
+            self._release_record_key()
+        elif btn is self.btn_play:
+            self._on_play()
+        elif btn is self.btn_down:
+            self._shift(-1)
+        elif btn is self.btn_up:
+            self._shift(+1)
+
+    def _release_record_key(self) -> None:
+        if self.key_recording:
+            self.key_recording = False
+            self.btn_record.setDown(False)
+            self._on_record_released()
+
+    def changeEvent(self, event) -> None:  # noqa: N802
+        # Si la fenêtre perd le focus pendant que ← est maintenue, le relâchement n'arrivera
+        # jamais : on arrête l'enregistrement comme si la touche avait été relâchée.
+        if event.type() == QEvent.ActivationChange and not self.isActiveWindow():
+            self._release_record_key()
+            for b in (self.btn_play, self.btn_down, self.btn_up):
+                b.setDown(False)
+        super().changeEvent(event)
+
+    # ------------------------------------------------------------------ langue
+    def _example_file(self, lang: str) -> Path:
+        name = i18n.EXAMPLE_FILES[lang]
+        example = phrases_dir() / name
+        bundled = ROOT / "phrases" / name
+        if not example.is_file() and bundled.is_file():
+            shutil.copyfile(bundled, example)
+        if not example.is_file():
+            example = app_dir() / name
+            example.write_text("\n".join(DEFAULT_PHRASES[lang]) + "\n", encoding="utf-8")
+        return example
+
+    def _change_language(self, lang: str) -> None:
+        old = self.settings.language
+        if lang == old:
+            return
+        self.settings.language = i18n.set_language(lang)
+        self.settings.save()
+        self.stt.language = self.settings.language
+        self._build_menus()
+        self._retranslate()
+        self._select_microphone(self.settings.input_device, initial=True)
+        # Le fichier d'exemple de l'autre langue est remplacé par celui de la nouvelle langue.
+        if (self.file.path is not None and not self.file.modified and not self.busy
+                and self.file.path.name == i18n.EXAMPLE_FILES[old]):
+            self._try_load(self._example_file(self.settings.language), quiet=True)
+        else:
+            self._refresh()
+        self._set_status(tr("language_set"))
 
     # ------------------------------------------------------------------ fichiers
     def _load_initial_file(self) -> None:
         last = Path(self.settings.last_file) if self.settings.last_file else None
         if last and last.is_file() and self._try_load(last, quiet=True):
             return
-        example = phrases_dir() / "phrases_exemple.txt"
-        bundled = ROOT / "phrases" / "phrases_exemple.txt"
-        if not example.is_file() and bundled.is_file():
-            shutil.copyfile(bundled, example)
-        if not example.is_file():
-            example = app_dir() / "phrases_exemple.txt"
-            example.write_text("\n".join(DEFAULT_PHRASES) + "\n", encoding="utf-8")
-        self._try_load(example, quiet=False)
+        self._try_load(self._example_file(self.settings.language), quiet=False)
 
     def _try_load(self, path: Path, quiet: bool = False) -> bool:
         try:
             self.file.load(path)
         except OSError as e:
             if not quiet:
-                QMessageBox.warning(self, "Erreur", f"Impossible d'ouvrir le fichier :\n{path}\n\n{e}")
+                QMessageBox.warning(self, tr("error"), tr("err_open", path=path, err=e))
             return False
         self.settings.last_file = str(path)
         self.settings.save()
         self._reset_view()
-        self._set_status(f"Fichier chargé : {path.name} ({len(self.file)} phrases)")
+        self._set_status(tr("loaded", name=path.name, n=len(self.file)))
         return True
 
     def _reset_view(self) -> None:
@@ -306,8 +406,7 @@ class MainWindow(QMainWindow):
         if not self.file.modified:
             return True
         r = QMessageBox.question(
-            self, "Modifications non enregistrées",
-            "Le fichier de phrases a été modifié. Voulez-vous l'enregistrer ?",
+            self, tr("unsaved_title"), tr("unsaved_text"),
             QMessageBox.Save | QMessageBox.Discard | QMessageBox.Cancel, QMessageBox.Save)
         if r == QMessageBox.Save:
             return self._file_save()
@@ -317,21 +416,20 @@ class MainWindow(QMainWindow):
         if self.busy or not self._confirm_discard():
             return
         dlg = EditPhrasesDialog([], self)
-        dlg.setWindowTitle("Nouveau fichier de phrases")
+        dlg.setWindowTitle(tr("edit_new_title"))
         if dlg.exec() != QDialog.Accepted:
             return
         self.file.new()
         self.file.set_phrases(dlg.phrases())
         self._reset_view()
         if not self._file_save_as():
-            self._set_status("Nouveau fichier non enregistré")
+            self._set_status(tr("new_unsaved"))
 
     def _file_open(self) -> None:
         if self.busy or not self._confirm_discard():
             return
         start = str(self.file.path.parent) if self.file.path else str(phrases_dir())
-        path, _ = QFileDialog.getOpenFileName(self, "Ouvrir un fichier de phrases", start,
-                                              "Fichiers texte (*.txt);;Tous les fichiers (*)")
+        path, _ = QFileDialog.getOpenFileName(self, tr("open_title"), start, tr("txt_filter"))
         if path:
             self._try_load(Path(path))
 
@@ -341,18 +439,17 @@ class MainWindow(QMainWindow):
         try:
             self.file.save()
         except OSError as e:
-            QMessageBox.warning(self, "Erreur", f"Impossible d'enregistrer :\n{e}")
+            QMessageBox.warning(self, tr("error"), tr("err_save", err=e))
             return False
         self.settings.last_file = str(self.file.path)
         self.settings.save()
         self._update_title()
-        self._set_status(f"Fichier enregistré : {self.file.path.name}")
+        self._set_status(tr("saved", name=self.file.path.name))
         return True
 
     def _file_save_as(self) -> bool:
-        start = str(self.file.path) if self.file.path else str(phrases_dir() / "nouvelles_phrases.txt")
-        path, _ = QFileDialog.getSaveFileName(self, "Enregistrer le fichier de phrases", start,
-                                              "Fichiers texte (*.txt);;Tous les fichiers (*)")
+        start = str(self.file.path) if self.file.path else str(phrases_dir() / tr("new_file_name"))
+        path, _ = QFileDialog.getSaveFileName(self, tr("save_title"), start, tr("txt_filter"))
         if not path:
             return False
         if not Path(path).suffix:
@@ -373,7 +470,7 @@ class MainWindow(QMainWindow):
             self.results.clear()
             self.top = min(self.top, max(0, len(self.file) - 1))
             self._refresh()
-            self._set_status("Phrases modifiées (pensez à enregistrer)")
+            self._set_status(tr("edited"))
 
     def closeEvent(self, event) -> None:  # noqa: N802
         if self.recorder.recording:
@@ -386,7 +483,7 @@ class MainWindow(QMainWindow):
 
     # ------------------------------------------------------------------ affichage
     def _update_title(self) -> None:
-        name = self.file.path.name if self.file.path else "Sans titre"
+        name = self.file.path.name if self.file.path else tr("untitled")
         self.setWindowTitle(f"ParkinsonAide — {name}{' *' if self.file.modified else ''}")
 
     def _refresh(self) -> None:
@@ -400,11 +497,10 @@ class MainWindow(QMainWindow):
                 lab.setText(self._colored(text, current.result.reference_matched, missed_only=True))
             else:
                 lab.setText(html.escape(text))
-            lab.setToolTip(f"Phrase {idx + 1} / {n}" if text else "")
+            lab.setToolTip(tr("phrase_pos", i=idx + 1, n=n) if text else "")
 
         if n == 0:
-            self.speech_label.setText("<i>Le fichier ne contient aucune phrase. "
-                                      "Utilisez Fichier → Modifier les phrases.</i>")
+            self.speech_label.setText(f"<i>{html.escape(tr('empty_file'))}</i>")
         elif not self.busy:
             self._show_speech_result()
 
@@ -416,18 +512,18 @@ class MainWindow(QMainWindow):
 
     def _show_speech_result(self) -> None:
         res = self.results.get(self.top)
-        pos = f"<span style='color:#777; font-size:11pt'>Phrase {self.top + 1} / {len(self.file)}</span>"
+        pos = (f"<span style='color:#777; font-size:11pt'>"
+               f"{tr('phrase_pos', i=self.top + 1, n=len(self.file))}</span>")
         if res is None:
             self.speech_label.setText(
-                f"{pos}<br><span style='color:#888'>Maintenez le bouton rouge appuyé "
-                f"et lisez la première phrase à voix haute.</span>")
+                f"{pos}<br><span style='color:#888'>{html.escape(tr('instructions'))}</span>")
             return
         recog = (self._colored(res.text, res.result.hypothesis_matched) if res.text
-                 else "<i style='color:#888'>(aucune parole reconnue)</i>")
+                 else f"<i style='color:#888'>{html.escape(tr('no_speech'))}</i>")
         s = res.result.score
         color = COLOR_OK if s >= 80 else COLOR_PARTIAL if s >= 50 else COLOR_MISS
         self.speech_label.setText(
-            f"{pos}<br>{recog}<br><b style='color:{color}; font-size:19pt'>Score : {s} %</b>")
+            f"{pos}<br>{recog}<br><b style='color:{color}; font-size:19pt'>{tr('score', s=s)}</b>")
 
     @staticmethod
     def _colored(text: str, matched: list[bool], missed_only: bool = False) -> str:
@@ -447,14 +543,14 @@ class MainWindow(QMainWindow):
 
     def _update_total(self) -> None:
         if not self.results:
-            self.total_label.setText("<b>Score total</b><br><span style='color:#888'>—</span>")
+            self.total_label.setText(f"<b>{tr('total')}</b><br><span style='color:#888'>—</span>")
             return
         scores = [r.result.score for r in self.results.values()]
         avg = round(sum(scores) / len(scores))
         color = COLOR_OK if avg >= 80 else COLOR_PARTIAL if avg >= 50 else COLOR_MISS
         self.total_label.setText(
-            f"<b>Score total</b><br><span style='font-size:26pt; color:{color}'><b>{avg} %</b></span>"
-            f"<br><span style='font-size:11pt; color:#666'>{len(scores)} phrase(s) lue(s)</span>")
+            f"<b>{tr('total')}</b><br><span style='font-size:26pt; color:{color}'><b>{avg} %</b></span>"
+            f"<br><span style='font-size:11pt; color:#666'>{tr('total_count', n=len(scores))}</span>")
 
     def _set_status(self, text: str) -> None:
         self.status_text = text
@@ -477,14 +573,14 @@ class MainWindow(QMainWindow):
         try:
             self.recorder.start()
         except Exception as e:
-            QMessageBox.warning(self, "Microphone", f"Impossible de démarrer l'enregistrement :\n{e}")
+            QMessageBox.warning(self, tr("mic_title"), tr("err_record", err=e))
             return
         self.busy = True
         self.record_index = self.top
         self.btn_record.setProperty("recording", True)
         self.btn_record.style().polish(self.btn_record)
-        self.speech_label.setText(f"<b style='color:{COLOR_MISS}'>● Enregistrement en cours…</b><br>"
-                                  "Lisez la première phrase à voix haute, puis relâchez le bouton.")
+        self.speech_label.setText(f"<b style='color:{COLOR_MISS}'>{html.escape(tr('recording'))}</b><br>"
+                                  f"{html.escape(tr('recording_hint'))}")
         self._refresh()
 
     def _on_record_released(self) -> None:
@@ -500,15 +596,16 @@ class MainWindow(QMainWindow):
         try:
             audio.save_wav(LAST_RECORDING, samples)
         except Exception as e:
-            self._set_status(f"Impossible d'enregistrer le fichier audio : {e}")
-        wait = "" if self.stt.ready else " (chargement du modèle, patientez…)"
-        self.speech_label.setText(f"<i>Analyse de la parole en cours{wait}…</i>")
+            self._set_status(tr("err_wav", err=e))
+        wait = "" if self.stt.ready else tr("analysing_wait")
+        self.speech_label.setText(f"<i>{html.escape(tr('analysing', wait=wait))}</i>")
         self._refresh()
         index = self.record_index
+        stt = self.stt
 
         def job() -> None:
             try:
-                text = self.stt.transcribe(samples)
+                text = stt.transcribe(samples)
                 self.worker.transcribed.emit(index, text, "")
             except Exception as e:  # noqa: BLE001
                 self.worker.transcribed.emit(index, "", str(e))
@@ -518,7 +615,7 @@ class MainWindow(QMainWindow):
     def _on_transcribed(self, index: int, text: str, error: str) -> None:
         self.busy = False
         if error:
-            QMessageBox.warning(self, "Reconnaissance vocale", f"Erreur pendant l'analyse :\n{error}")
+            QMessageBox.warning(self, tr("stt_title"), tr("err_stt", err=error))
         else:
             reference = self.file.get(index)
             self.results[index] = PhraseResult(text, score_words(reference, text))
@@ -530,13 +627,13 @@ class MainWindow(QMainWindow):
         try:
             audio.play_wav(LAST_RECORDING)
         except Exception as e:
-            QMessageBox.warning(self, "Lecture", f"Impossible de lire l'enregistrement :\n{e}")
+            QMessageBox.warning(self, tr("play_title"), tr("err_play", err=e))
 
     # ------------------------------------------------------------------ micro / modèle
     def _fill_mic_menu(self) -> None:
         self.mic_menu.clear()
         group = QActionGroup(self.mic_menu)
-        auto = QAction("Automatique (ReSpeaker XVF3800 si présent)", self.mic_menu, checkable=True)
+        auto = QAction(tr("mic_auto"), self.mic_menu, checkable=True)
         auto.setChecked(not self.settings.input_device)
         auto.triggered.connect(lambda: self._select_microphone(""))
         group.addAction(auto)
@@ -560,18 +657,17 @@ class MainWindow(QMainWindow):
         try:
             self.recorder.device = audio.find_input_device(name)
             dev_name = (audio.sd.query_devices(self.recorder.device)["name"]
-                        if self.recorder.device is not None else "périphérique par défaut")
+                        if self.recorder.device is not None else tr("default_device"))
         except Exception as e:  # noqa: BLE001
             self.recorder.device = None
-            dev_name = f"indisponible ({e})"
+            dev_name = tr("unavailable", err=e)
         version = xvf3800.read_version()
-        xvf = f" — XVF3800 détecté (firmware {version})" if version else " — XVF3800 non détecté"
-        self.mic_info = f"Microphone : {dev_name}{xvf}"
+        xvf = tr("xvf_found", v=version) if version else tr("xvf_missing")
+        self.mic_info = tr("mic_info", name=dev_name, xvf=xvf)
         self._set_status(self.mic_info)
 
     def _load_model_async(self) -> None:
-        self._set_status(f"Chargement du modèle de reconnaissance vocale « {self.stt.model_size} »… "
-                         "(le premier lancement télécharge le modèle)")
+        self._set_status(tr("model_loading", size=self.stt.model_size))
         stt = self.stt
 
         def job() -> None:
@@ -585,27 +681,23 @@ class MainWindow(QMainWindow):
 
     def _on_model_loaded(self, error: str) -> None:
         if error:
-            self._set_status("Échec du chargement du modèle de reconnaissance vocale")
-            QMessageBox.warning(self, "Reconnaissance vocale",
-                                f"Impossible de charger le modèle « {self.stt.model_size} » :\n{error}")
+            self._set_status(tr("model_failed"))
+            QMessageBox.warning(self, tr("stt_title"),
+                                tr("err_model", size=self.stt.model_size, err=error))
         else:
-            self._set_status(f"Prêt. {getattr(self, 'mic_info', '')}")
+            self._set_status(tr("ready", info=self.mic_info))
 
     def _change_model(self, size: str) -> None:
         if size == self.settings.model_size:
             return
         if self.busy:
-            QMessageBox.information(self, "Modèle", "Attendez la fin de l'analyse en cours.")
+            QMessageBox.information(self, tr("model_title"), tr("wait_busy"))
+            QTimer.singleShot(0, self._build_menus)   # remet la coche sur le modèle actuel
             return
         self.settings.model_size = size
         self.settings.save()
-        self.stt = SpeechToText(size)
+        self.stt = SpeechToText(size, self.settings.language)
         self._load_model_async()
 
     def _about(self) -> None:
-        QMessageBox.about(
-            self, "À propos de ParkinsonAide",
-            "<b>ParkinsonAide</b><br>Aide à l'entraînement de la parole pour les personnes "
-            "atteintes de la maladie de Parkinson.<br><br>"
-            "Reconnaissance vocale : faster-whisper (OpenAI Whisper, open source, licence MIT).<br>"
-            "Microphone conseillé : Seeed Studio ReSpeaker XVF3800.")
+        QMessageBox.about(self, tr("about_title"), tr("about"))
