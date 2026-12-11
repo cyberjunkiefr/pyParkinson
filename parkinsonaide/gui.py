@@ -12,11 +12,13 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel, QMainWindow,
-    QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
+    QButtonGroup, QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
+    QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QStackedWidget,
+    QVBoxLayout, QWidget,
 )
 
 from . import audio, i18n, xvf3800
+from .exercise1 import Exercise1Widget
 from .i18n import tr
 from .phrases import DEFAULT_PHRASES, PhraseFile
 from .scoring import ScoreResult, score_words, token_status
@@ -65,6 +67,10 @@ QPushButton#iconBtn:pressed { background: #d9c8ea; }
 QPushButton#iconBtn:disabled { background: transparent; }
 QPushButton#recordBtn { border: none; background: transparent; border-radius: 10px; padding: 2px; }
 QPushButton#recordBtn[recording="true"] { background: #ffd0d0; }
+QPushButton#exBtn { border: none; background: transparent; color: #111; border-radius: 8px;
+    padding: 4px 28px; font-size: 26pt; font-weight: bold; }
+QPushButton#exBtn:hover { background: #b8b8b8; }
+QPushButton#exBtn:checked { background: #e5f500; text-decoration: underline; }
 """
 
 
@@ -159,8 +165,35 @@ class MainWindow(QMainWindow):
         central = QWidget()
         central.setObjectName("central")
         self.setCentralWidget(central)
-        root = QVBoxLayout(central)
-        root.setContentsMargins(40, 30, 40, 20)
+        outer = QVBoxLayout(central)
+        outer.setContentsMargins(40, 16, 40, 20)
+        outer.setSpacing(14)
+
+        # Radio_Button_Exercise : choix entre l'exercice 1 et l'exercice 2.
+        selector = QHBoxLayout()
+        selector.setSpacing(20)
+        self.exercise_group = QButtonGroup(self)
+        self.exercise_buttons: dict[int, QPushButton] = {}
+        for ex in (1, 2):
+            b = QPushButton()
+            b.setObjectName("exBtn")
+            b.setCheckable(True)
+            b.setCursor(Qt.PointingHandCursor)
+            b.setFocusPolicy(Qt.NoFocus)
+            self.exercise_group.addButton(b, ex)
+            self.exercise_buttons[ex] = b
+            selector.addWidget(b)
+        selector.addStretch(1)
+        outer.addLayout(selector)
+
+        self.pages = QStackedWidget()
+        outer.addWidget(self.pages, 1)
+        self.exercise1 = Exercise1Widget(ICONS)
+        self.pages.addWidget(self.exercise1)
+        page2 = QWidget()
+        self.pages.addWidget(page2)
+        root = QVBoxLayout(page2)
+        root.setContentsMargins(0, 0, 0, 0)
         root.setSpacing(14)
 
         self.phrase_labels: list[QLabel] = []
@@ -200,6 +233,30 @@ class MainWindow(QMainWindow):
         root.addLayout(bottom)
 
         self.statusBar().setStyleSheet("background: #8f8f8f; color: white;")
+        self.exercise_group.idClicked.connect(self._on_exercise_clicked)
+        self._show_exercise(self.settings.exercise)
+
+    def _exercise(self) -> int:
+        return 1 if self.pages.currentWidget() is self.exercise1 else 2
+
+    def _on_exercise_clicked(self, ex: int) -> None:
+        if self.busy and ex != 2:
+            # Enregistrement ou analyse en cours dans l'exercice 2 : on y reste.
+            self.exercise_buttons[2].setChecked(True)
+            self._set_status(tr("wait_busy"))
+            return
+        self._show_exercise(ex)
+
+    def _show_exercise(self, ex: int) -> None:
+        ex = 1 if ex == 1 else 2
+        if ex != 1:
+            self.exercise1.stop()
+        self.exercise_buttons[ex].setChecked(True)
+        self.pages.setCurrentIndex(ex - 1)
+        self.setFocus()   # les touches fléchées de l'exercice 2 vont à la fenêtre
+        if self.settings.exercise != ex:
+            self.settings.exercise = ex
+            self.settings.save()
 
     def _icon_button(self, icon: str, name: str = "iconBtn") -> QPushButton:
         b = QPushButton()
@@ -291,6 +348,9 @@ class MainWindow(QMainWindow):
         self.btn_down.setToolTip(tr("tip_down"))
         self.btn_up.setToolTip(tr("tip_up"))
         self.tips_label.setText(tr("tips"))
+        for ex, b in self.exercise_buttons.items():
+            b.setText(tr("exercise", n=ex))
+        self.exercise1.retranslate()
 
     # ------------------------------------------------------------------ clavier
     def _key_button(self, key: int) -> QPushButton | None:
@@ -298,7 +358,7 @@ class MainWindow(QMainWindow):
                 KEY_DOWN: self.btn_down, KEY_UP: self.btn_up}.get(key)
 
     def keyPressEvent(self, event) -> None:  # noqa: N802
-        btn = self._key_button(event.key())
+        btn = self._key_button(event.key()) if self._exercise() == 2 else None
         mods = Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier
         if btn is None or event.modifiers() & mods:
             super().keyPressEvent(event)
@@ -314,7 +374,7 @@ class MainWindow(QMainWindow):
                 btn.setDown(False)
 
     def keyReleaseEvent(self, event) -> None:  # noqa: N802
-        btn = self._key_button(event.key())
+        btn = self._key_button(event.key()) if self._exercise() == 2 else None
         if btn is None:
             super().keyReleaseEvent(event)
             return

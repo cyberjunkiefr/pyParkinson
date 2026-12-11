@@ -19,6 +19,23 @@ _qt_translator: QTranslator | None = None
 
 TEXTS: dict[str, dict[str, str]] = {
     "fr": {
+        # Exercices
+        "exercise": "EXERCICE {n}",
+        "ex1_part": "Partie {p}",
+        "ex1_start": "Démarrer",
+        "ex1_stop": "Arrêter",
+        "ex1_counter": "Répétition",
+        "ex1_timer": "Secondes",
+        "ex1_tips": (
+            "<b style='font-size:15pt'>Exercice 1 : le son « A »</b><br><br>"
+            "Choisissez une partie, puis cliquez sur « Démarrer ». Pendant le compte à rebours "
+            "(chiffres gris), inspirez bien. Quand l'icône apparaît, dites « A » fort et tenez-le.<br><br>"
+            "• Partie 1 : tenez le « A » au même ton.<br>"
+            "• Partie 2 : tenez le « A », puis montez le ton quand la flèche vers le haut apparaît.<br>"
+            "• Partie 3 : tenez le « A », puis descendez le ton quand la flèche vers le bas apparaît.<br><br>"
+            "<span style='font-size:11pt'>Choisir une autre partie ou cliquer sur « Arrêter » "
+            "interrompt la série.</span>"
+        ),
         # Boutons
         "tip_record": "Maintenir appuyé pendant la lecture de la phrase (touche ←)",
         "tip_play": "Écouter le dernier enregistrement (touche →)",
@@ -121,6 +138,22 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Microphone conseillé : Seeed Studio ReSpeaker XVF3800.",
     },
     "nl": {
+        "exercise": "OEFENING {n}",
+        "ex1_part": "Deel {p}",
+        "ex1_start": "Start",
+        "ex1_stop": "Stop",
+        "ex1_counter": "Herhaling",
+        "ex1_timer": "Seconden",
+        "ex1_tips": (
+            "<b style='font-size:15pt'>Oefening 1: de klank „A”</b><br><br>"
+            "Kies een deel en klik op „Start”. Adem goed in tijdens het aftellen (grijze cijfers). "
+            "Zodra het pictogram verschijnt, zegt u luid „A” en houdt u die vast.<br><br>"
+            "• Deel 1: houd de „A” vast op dezelfde toon.<br>"
+            "• Deel 2: houd de „A” vast en ga omhoog in toon zodra de pijl omhoog verschijnt.<br>"
+            "• Deel 3: houd de „A” vast en ga omlaag in toon zodra de pijl omlaag verschijnt.<br><br>"
+            "<span style='font-size:11pt'>Een ander deel kiezen of op „Stop” klikken "
+            "onderbreekt de reeks.</span>"
+        ),
         "tip_record": "Ingedrukt houden tijdens het voorlezen van de zin (toets ←)",
         "tip_play": "Laatste opname beluisteren (toets →)",
         "tip_down": "Vorige zin (toets ↓)",

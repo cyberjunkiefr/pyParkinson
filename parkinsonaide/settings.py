@@ -27,6 +27,8 @@ class Settings:
     input_device: str = ""
     # Langue de l'interface et de la reconnaissance vocale : "fr" ou "nl"
     language: str = "fr"
+    # Dernier exercice affiché : 1 ou 2
+    exercise: int = 2
     extra: dict = field(default_factory=dict)
 
     @classmethod

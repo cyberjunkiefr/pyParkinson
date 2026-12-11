@@ -4,13 +4,113 @@ This project is meant to be an aid for Parkinson's patients to learn how to bett
 
 We will need a computer, a microphone connected to the computer, and for the PC we must have a Rust program which does the aids. 
 
-We will be using a microphone of the type SEEED STUDIO XVF3800. It is a highly configurable mi-microphone, and the commands can be found in the file .\usage_xvf_host.md and there also are two  sample program that show how it can be used: .\respeaker_get_doa.py and .\xvf_host.py .
+We will be using a microphone of the type SEEED STUDIO XVF3800. It is a highly configurable microphone, and the commands can be found in the file .\usage_xvf_host.md and there also are two  sample program that show how it can be used: .\respeaker_get_doa.py and .\xvf_host.py .
 
 ###  The program
 
 The program ,  must  be a Python app.
 
-The app uses a text file containing a certain number of phrases in french
+The program has two exercises
+
+##### Exercise 1
+
+Excercise  1 consist off three parts
+
+###### Part 1
+
+The patient says loadly "A" and holds the "A" for 12 seconds
+
+###### Part 2
+
+the patient says loadly "A" and holds the "A" for 2 seconds then moves the tone up and holds the "A" an other  5 seconds.
+
+###### Part 3
+
+the patient says loadly "A" and holds the "A" for 2 seconds then moves the tone down and holds the "A" an other  5 seconds.
+
+The GUI for Exercise1 can be  reached  by clicking on the Radio_Button_Exercise (EXERCISE1)
+
+The GUI must look like this;
+
+![GUI1](D:\_WorkData\Projects\XVF3800\pyParkinson\pictures\GUI1.jpg)
+
+functioning: 
+
+with the Radio_Button_Part chose Part 1 then click the Start_Button _Part.
+
+```
+Part = 1 
+Field_Counter=0
+while (Part = 1) AND ( Field_Counter <= 10):
+	Field_Counter=+1
+	for Field_Timer in range(-3,11):
+        If Field_Timer <= 0 :
+            Field_Mode= None
+        else:
+            Field_Mode = .\icons\Asustain.png
+        time.sleep(1)
+        if Part <> 1:
+        	break
+ 	  Field_Mode= None
+Part=0
+Field_counter = 0
+Field_Timer = 0
+
+```
+
+ with the Radio_Button_Part chose Part 2 then click the Start_Button _Part.
+
+```
+Part = 2 
+Field_Counter=0
+while (Part = 2) AND ( Field_Counter <= 10):
+	Field_Counter=+1
+	for Field_Timer in range(-3,7):
+        If Field_Timer <= 0 :
+            Field_Mode= None
+        elif Field_Timer <= 1:
+            Field_Mode = .\icons\Asustain.png
+        else:
+            Field_Mode = .\icons\AstoneUp.png
+        time.sleep(1)
+        if Part <> 2:
+        	break
+ 	  Field_Mode= None 
+Part=0
+Field_counter = 0
+Field_Timer = 0
+
+```
+
+with the Radio_Button_Part chose Part 3 then click the Start_Button _Part.
+
+```
+Part = 3
+Field_Counter=0
+while (Part = 3) AND ( Field_Counter <= 10):
+	Field_Counter=+1
+	for Field_Timer in range(-3,7):
+        If Field_Timer <= 0 :
+            Field_Mode= None
+        elif Field_Timer <= 1:
+            Field_Mode = .\icons\Asustain.png
+        else:
+            Field_Mode = .\icons\AstonDown.png
+        time.sleep(1)
+        if Part <> 3:
+        	break
+ 	  Field_Mode= None 
+Part=0
+Field_counter = 0
+Field_Timer = 0
+
+```
+
+
+
+Exercise 2
+
+The app uses a text file containing a certain number of phrases in french or in dutch
 
 The app must be able to load, save, create and modify the text file.
 
@@ -18,7 +118,7 @@ When the app starts, the last used text file is loaded.
 
 The app needs to have a GUI like this:
 
-![GUI](D:\_WorkData\Projects\XVF3800\ParkinsonAide\pictures\GUI.jpg)
+![GUI2](D:\_WorkData\Projects\XVF3800\pyParkinson\pictures\GUI2.jpg)
 
 On loading the first 6 phrases of the text file  go on the fields Phrase1 to Phrase6 :
 
