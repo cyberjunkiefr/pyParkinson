@@ -1,12 +1,13 @@
 # -*- mode: python ; coding: utf-8 -*-
-# Construction : .venv\Scripts\pyinstaller installer\ParkinsonAide.spec --noconfirm
+# Construction : .venv\Scripts\pyinstaller parkinsonaide\installer\ParkinsonAide.spec --noconfirm
 # Version CPU : les bibliothèques NVIDIA (~2 Go) ne sont pas incluses ; le modèle Whisper
 # est téléchargé au premier lancement.
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs
 
-root = Path(SPECPATH).parent
+here = Path(SPECPATH)          # parkinsonaide/installer
+root = here.parent.parent      # racine du projet
 
 datas = [
     (str(root / "icons"), "icons"),
@@ -18,7 +19,7 @@ datas += collect_data_files("libusb_package")
 binaries = collect_dynamic_libs("ctranslate2") + collect_dynamic_libs("libusb_package")
 
 a = Analysis(
-    [str(root / "installer" / "launch.py")],
+    [str(here / "launch.py")],
     pathex=[str(root)],
     binaries=binaries,
     datas=datas,
@@ -37,6 +38,6 @@ exe = EXE(
     exclude_binaries=True,
     name="ParkinsonAide",
     console=False,
-    icon=str(root / "installer" / "ParkinsonAide.ico"),
+    icon=str(here / "ParkinsonAide.ico"),
 )
 coll = COLLECT(exe, a.binaries, a.datas, name="ParkinsonAide")
