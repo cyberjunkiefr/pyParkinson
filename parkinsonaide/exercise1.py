@@ -4,11 +4,16 @@ Déroulement (voir Docs/FD.md) : après « Démarrer », chaque répétition com
 compte à rebours de préparation (Field_Timer de -3 à 0, pas d'icône), puis le patient tient le
 « A » pendant que l'icône de Field_Mode indique quoi faire. Field_Counter compte les répétitions.
 Changer de partie, cliquer sur « Arrêter » ou quitter l'exercice arrête la série.
+Pendant la tenue (Field_Timer > 0), le fond de Field_Timer devient vert si le niveau du micro
+(Audio_Level) dépasse Audio_Treshold, orange sinon ; blanc le reste du temps.
+Field_Level et Slider_Audio (0.000 à 0.350) affichent Audio_Level en continu pendant la série,
+en vert au-dessus d'Audio_Treshold et en orange en dessous.
 """
 
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Callable
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QPixmap
@@ -17,7 +22,10 @@ from PySide6.QtWidgets import (
     QSizePolicy, QVBoxLayout, QWidget,
 )
 
+from .audio import LevelMeter
 from .i18n import tr
+from .levelbar import AudioBar, level_state
+from .settings import AUDIO_THRESHOLD
 
 REPETITIONS = 10        # nombre de répétitions par série (Field_Counter va de 1 à 10)
 PREP_SECONDS = 3        # Field_Timer commence à -3 : préparation, pas d'icône
@@ -25,6 +33,7 @@ HOLD_PART1 = 10         # partie 1 : « A » tenu de 1 à 10 s
 SUSTAIN_PART23 = 1      # parties 2 et 3 : « A » tenu jusqu'à 1 s…
 END_PART23 = 6          # …puis ton monté / descendu jusqu'à 6 s
 TICK_MS = 1000
+LEVEL_MS = 100          # rafraîchissement de la couleur selon Audio_Level
 
 ICON_SUSTAIN = "Asustain.png"
 ICON_UP = "AtoneUp.png"
@@ -44,6 +53,10 @@ QPushButton#startBtn:pressed { background: #009b80; }
 QPushButton#startBtn[running="true"] { background: #e05050; }
 QLabel#caption { color: #666; font-size: 11pt; }
 QLabel#exTips { color: white; font-weight: bold; }
+QFrame#box[level="loud"] { background: #3cc35a; }
+QFrame#box[level="quiet"] { background: #ffa500; }
+QLabel#levelCaption { color: #111; font-size: 11pt; font-weight: bold; }
+QLabel#levelValue { color: #111; }
 """
 
 
@@ -61,8 +74,10 @@ def mode_icon(part: int, t: int) -> str | None:
 
 
 class Exercise1Widget(QWidget):
-    def __init__(self, icons: Path, parent: QWidget | None = None) -> None:
+    def __init__(self, icons: Path, device: Callable[[], int | None] = lambda: None,
+                 parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self.device = device    # renvoie l'index du micro choisi dans la fenêtre principale
         self.setStyleSheet(STYLE)
         self.pixmaps = {name: QPixmap(str(icons / name)).scaled(
             ICON_SIZE, Qt.KeepAspectRatio, Qt.SmoothTransformation)
@@ -73,6 +88,10 @@ class Exercise1Widget(QWidget):
         self.timer = QTimer(self)
         self.timer.setInterval(TICK_MS)
         self.timer.timeout.connect(self._tick)
+        self.meter = LevelMeter()
+        self.level_timer = QTimer(self)
+        self.level_timer.setInterval(LEVEL_MS)
+        self.level_timer.timeout.connect(self._update_level)
         self._build()
         self._show()
 
@@ -112,7 +131,7 @@ class Exercise1Widget(QWidget):
         lay.addWidget(self.btn_start, 0, Qt.AlignVCenter)
         part_box.setSizePolicy(QSizePolicy.Fixed, QSizePolicy.Fixed)
         part_box.setFixedHeight(230)
-        row.addWidget(part_box)
+        row.addWidget(part_box, 0, Qt.AlignTop)
 
         # Field_Counter + Field_Mode
         counter_box, grid = self._small_box()
@@ -124,15 +143,44 @@ class Exercise1Widget(QWidget):
         grid.addWidget(self.counter_caption, 0, 0, Qt.AlignHCenter)
         grid.addWidget(self.counter_label, 1, 0, Qt.AlignHCenter)
         grid.addWidget(self.mode_label, 2, 0, Qt.AlignHCenter)
-        row.addWidget(counter_box)
+        right = QVBoxLayout()
+        right.setSpacing(50)
+        boxes = QHBoxLayout()
+        boxes.setSpacing(30)
+        boxes.addWidget(counter_box, 0, Qt.AlignTop)
 
         # Field_Timer
         timer_box, grid = self._small_box()
+        self.timer_box = timer_box
         self.timer_caption = self._caption()
-        self.timer_label = self._number(56)
+        self.timer_label = self._number(72, bold=True)
         grid.addWidget(self.timer_caption, 0, 0, Qt.AlignHCenter)
         grid.addWidget(self.timer_label, 1, 0, 2, 1, Qt.AlignCenter)
-        row.addWidget(timer_box)
+
+        boxes.addWidget(timer_box, 0, Qt.AlignTop)
+        boxes.addStretch(1)
+        right.addLayout(boxes)
+
+        # Slider_Audio (indicateur, non réglable) + Field_Level, sous Field_Counter et Field_Timer
+        meter_row = QHBoxLayout()
+        meter_row.setSpacing(16)
+        self.slider_audio = AudioBar(AUDIO_THRESHOLD)
+        self.slider_audio.setFixedSize(430, 50)
+        meter_row.addWidget(self.slider_audio, 0, Qt.AlignVCenter)
+        level_col = QVBoxLayout()
+        level_col.setSpacing(0)
+        self.level_caption = QLabel()
+        self.level_caption.setObjectName("levelCaption")
+        self.level_label = self._number(20, bold=True)
+        self.level_label.setObjectName("levelValue")
+        self.level_label.setMinimumWidth(self.level_label.fontMetrics().horizontalAdvance("0.000") + 12)
+        level_col.addWidget(self.level_caption, 0, Qt.AlignHCenter)
+        level_col.addWidget(self.level_label, 0, Qt.AlignHCenter)
+        meter_row.addLayout(level_col)
+        meter_row.addStretch(1)
+        right.addLayout(meter_row)
+        right.addStretch(1)
+        row.addLayout(right)
         row.addStretch(1)
         root.addLayout(row)
 
@@ -177,8 +225,19 @@ class Exercise1Widget(QWidget):
             rb.setText(tr("ex1_part", p=p))
         self.counter_caption.setText(tr("ex1_counter"))
         self.timer_caption.setText(tr("ex1_timer"))
+        self.level_caption.setText(tr("ex1_level"))
         self.tips_label.setText(tr("ex1_tips"))
         self._show()
+
+    @property
+    def threshold(self) -> float:
+        """Audio_Treshold, réglé par la fenêtre principale ; déplace aussi le repère de Slider_Audio."""
+        return self.slider_audio.threshold
+
+    @threshold.setter
+    def threshold(self, value: float) -> None:
+        self.slider_audio.threshold = value
+        self._update_level()
 
     # ------------------------------------------------------------------ déroulement
     def running(self) -> bool:
@@ -202,10 +261,14 @@ class Exercise1Widget(QWidget):
         self.counter = 1
         self.t = -PREP_SECONDS
         self.timer.start()
+        self.meter.start(self.device())
+        self.level_timer.start()
         self._show()
 
     def stop(self) -> None:
         self.timer.stop()
+        self.level_timer.stop()
+        self.meter.stop()
         self.part = 0
         self.counter = 0
         self.t = 0
@@ -227,11 +290,25 @@ class Exercise1Widget(QWidget):
         self.btn_start.setProperty("running", running)
         self.btn_start.style().polish(self.btn_start)
         self.counter_label.setText(f"{self.counter:02d}")
-        # Préparation (-3 … 0) : compte à rebours en gris ; ensuite les secondes de tenue.
-        color = "#999" if running and self.t <= 0 else "#111"
-        self.timer_label.setText(f"<span style='color:{color}'>{abs(self.t):02d}</span>")
+        # Préparation (-3 … 0) : compte à rebours en rouge ; ensuite les secondes de tenue.
+        color = "red" if running and self.t <= 0 else "#111"
+        self.timer_label.setText(f"<span style='color:{color}'>{self.t:02d}</span>")
         icon = mode_icon(self.part, self.t) if running else None
         if icon is None:
             self.mode_label.clear()
         else:
             self.mode_label.setPixmap(self.pixmaps[icon])
+        self._update_level()
+
+    def _update_level(self) -> None:
+        """Field_Level et Slider_Audio = Audio_Level (vert au-dessus d'Audio_Treshold, orange en dessous).
+
+        Le fond de Field_Timer prend la même couleur, mais seulement pendant la tenue (Field_Timer > 0).
+        """
+        level = self.meter.level if self.running() else None
+        self.level_label.setText("-" if level is None else f"{level:.3f}")
+        self.slider_audio.show_level(level)
+        state = level_state(level, self.threshold) if self.t > 0 else ""
+        if self.timer_box.property("level") != state:
+            self.timer_box.setProperty("level", state)
+            self.timer_box.style().polish(self.timer_box)

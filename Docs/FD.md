@@ -106,7 +106,31 @@ Field_Timer = 0
 
 ```
 
+Audio_Level is the floating point mesured at the microphone
 
+Audio_ Treshold is a float that can set in  the  menu->Settings and is saved 
+
+```
+Field_Level=Audio_Level
+Field_Timer.background_color=white
+while Field_Timer > 0 :
+	If Audio_Level > Audio_Treshold :
+		Field_Timer.background_color=green
+    else:
+   		Field_Timer.background_color=orange 
+```
+
+Slider_Audio is an horizontal slider with minimum 0.000 and maximum 0.350 and value is Audio_Level
+
+```
+Field_Level=Audio_Level
+Slider_Audio.Vakue=Audio_Level
+Slider_Audio.color=white
+If Audio_Level > Audio_Treshold :
+    Slider_Audio.color=green
+else:
+    Slider_Audio.color=orange
+```
 
 Exercise 2
 

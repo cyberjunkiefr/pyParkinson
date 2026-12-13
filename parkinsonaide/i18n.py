@@ -26,6 +26,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ex1_stop": "Arrêter",
         "ex1_counter": "Répétition",
         "ex1_timer": "Secondes",
+        "ex1_level": "Niveau",
         "ex1_tips": (
             "<b style='font-size:15pt'>Exercice 1 : le son « A »</b><br><br>"
             "Choisissez une partie, puis cliquez sur « Démarrer ». Pendant le compte à rebours "
@@ -52,6 +53,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "menu_settings": "&Réglages",
         "menu_mic": "&Microphone",
         "menu_model": "Modèle de &reconnaissance vocale",
+        "menu_threshold": "&Seuil du niveau audio…",
+        "threshold_title": "Seuil du niveau audio",
+        "threshold_label": "Seuil (0.0 – 1.0) de l'exercice 1 :\n"
+                           "au-dessus, le fond du chronomètre devient vert, en dessous orange.",
         "menu_language": "&Langue / Taal",
         "menu_help": "&Aide",
         "act_about": "À &propos",
@@ -144,6 +149,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ex1_stop": "Stop",
         "ex1_counter": "Herhaling",
         "ex1_timer": "Seconden",
+        "ex1_level": "Niveau",
         "ex1_tips": (
             "<b style='font-size:15pt'>Oefening 1: de klank „A”</b><br><br>"
             "Kies een deel en klik op „Start”. Adem goed in tijdens het aftellen (grijze cijfers). "
@@ -168,6 +174,10 @@ TEXTS: dict[str, dict[str, str]] = {
         "menu_settings": "&Instellingen",
         "menu_mic": "&Microfoon",
         "menu_model": "&Spraakherkenningsmodel",
+        "menu_threshold": "&Drempel geluidsniveau…",
+        "threshold_title": "Drempel geluidsniveau",
+        "threshold_label": "Drempel (0.0 – 1.0) voor oefening 1:\n"
+                           "erboven wordt de achtergrond van de timer groen, eronder oranje.",
         "menu_language": "&Langue / Taal",
         "menu_help": "&Help",
         "act_about": "&Over",

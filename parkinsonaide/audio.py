@@ -67,10 +67,16 @@ class Recorder:
         self._chunks: list[np.ndarray] = []
         self._lock = threading.Lock()
         self._rate = TARGET_RATE
+        self._level = 0.0
 
     @property
     def recording(self) -> bool:
         return self._stream is not None
+
+    @property
+    def level(self) -> float | None:
+        """Audio_Level pendant l'enregistrement (RMS du dernier bloc, 0.0 à 1.0), sinon None."""
+        return self._level if self._stream is not None else None
 
     def _pick_rate(self) -> int:
         try:
@@ -85,10 +91,13 @@ class Recorder:
             return
         self._chunks = []
         self._rate = self._pick_rate()
+        self._level = 0.0
 
         def callback(indata, frames, time_info, status):  # noqa: ARG001
+            block = indata[:, 0].copy()
+            self._level = float(np.sqrt(np.mean(np.square(block)))) if block.size else 0.0
             with self._lock:
-                self._chunks.append(indata[:, 0].copy())
+                self._chunks.append(block)
 
         self._stream = sd.InputStream(device=self.device, channels=1, samplerate=self._rate,
                                       dtype="float32", callback=callback)
@@ -104,6 +113,47 @@ class Recorder:
             audio = np.concatenate(self._chunks) if self._chunks else np.zeros(0, np.float32)
             self._chunks = []
         return _resample(audio, self._rate, TARGET_RATE)
+
+
+class LevelMeter:
+    """Mesure en continu le niveau du micro (Audio_Level) : RMS du dernier bloc, 0.0 à 1.0."""
+
+    BLOCK_SECONDS = 0.05
+
+    def __init__(self) -> None:
+        self._stream: sd.InputStream | None = None
+        self._level: float | None = None
+
+    @property
+    def level(self) -> float | None:
+        """Dernier niveau mesuré, ou None si le micro n'est pas ouvert."""
+        return self._level if self._stream is not None else None
+
+    def start(self, device: int | None) -> None:
+        if self._stream is not None:
+            return
+        self._level = 0.0
+
+        def callback(indata, frames, time_info, status):  # noqa: ARG001
+            self._level = float(np.sqrt(np.mean(np.square(indata[:, 0]))))
+
+        try:
+            info = sd.query_devices(device if device is not None else sd.default.device[0])
+            rate = int(info["default_samplerate"])
+            self._stream = sd.InputStream(device=device, channels=1, samplerate=rate, dtype="float32",
+                                          blocksize=int(rate * self.BLOCK_SECONDS), callback=callback)
+            self._stream.start()
+        except Exception:
+            self._stream = None
+
+    def stop(self) -> None:
+        stream, self._stream = self._stream, None
+        if stream is not None:
+            try:
+                stream.stop()
+                stream.close()
+            except Exception:
+                pass
 
 
 def save_wav(path: Path, audio: np.ndarray, rate: int = TARGET_RATE) -> None:

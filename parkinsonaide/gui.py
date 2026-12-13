@@ -12,7 +12,7 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QButtonGroup, QDialog, QDialogButtonBox, QFileDialog, QFrame, QHBoxLayout, QLabel,
+    QButtonGroup, QDialog, QDialogButtonBox, QFileDialog, QFrame, QGridLayout, QInputDialog, QHBoxLayout, QLabel,
     QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QStackedWidget,
     QVBoxLayout, QWidget,
 )
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
 from . import audio, i18n, xvf3800
 from .exercise1 import Exercise1Widget
 from .i18n import tr
+from .levelbar import AudioBar
 from .phrases import DEFAULT_PHRASES, PhraseFile
 from .scoring import ScoreResult, score_words, token_status
 from .settings import Settings, app_dir
@@ -42,6 +43,7 @@ def phrases_dir() -> Path:
 
 LAST_RECORDING = app_dir() / "derniere_prise.wav"
 STOP_DELAY_MS = 500
+LEVEL_MS = 100      # rafraîchissement de Field_Level / Slider_Audio pendant l'enregistrement
 NB_FIELDS = 6
 MODEL_SIZES = ["tiny", "base", "small", "medium", "large-v3"]
 
@@ -188,7 +190,8 @@ class MainWindow(QMainWindow):
 
         self.pages = QStackedWidget()
         outer.addWidget(self.pages, 1)
-        self.exercise1 = Exercise1Widget(ICONS)
+        self.exercise1 = Exercise1Widget(ICONS, device=lambda: self.recorder.device)
+        self.exercise1.threshold = self.settings.audio_threshold
         self.pages.addWidget(self.exercise1)
         page2 = QWidget()
         self.pages.addWidget(page2)
@@ -278,8 +281,35 @@ class MainWindow(QMainWindow):
         self.btn_play = self._icon_button("play-button.png")
         self.btn_down = self._icon_button("down-arrow.png")
         self.btn_up = self._icon_button("up-arrow.png")
+
+        # À droite : Field_Level + Slider_Audio au-dessus des boutons, la barre aussi large que les boutons
+        right = QGridLayout()
+        right.setHorizontalSpacing(12)
+        right.setVerticalSpacing(6)
+        level_col = QVBoxLayout()
+        level_col.setSpacing(0)
+        self.level_caption = make_label(10)
+        self.level_caption.setStyleSheet("font-weight: bold;")
+        self.level_label = make_label(17)
+        self.level_label.setStyleSheet("font-weight: bold;")
+        self.level_label.setMinimumWidth(self.level_label.fontMetrics().horizontalAdvance("0.000") + 12)
+        for lab in (self.level_caption, self.level_label):
+            lab.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+            level_col.addWidget(lab)
+        right.addLayout(level_col, 0, 0)
+        self.slider_audio = AudioBar(self.settings.audio_threshold, border=3)
+        self.slider_audio.setFixedHeight(34)
+        right.addWidget(self.slider_audio, 0, 1, Qt.AlignVCenter)
+        buttons = QHBoxLayout()
         for b in (self.btn_record, self.btn_play, self.btn_down, self.btn_up):
-            lay.addWidget(b, 0, Qt.AlignVCenter)
+            buttons.addWidget(b, 0, Qt.AlignVCenter)
+        right.addLayout(buttons, 1, 1)
+        lay.addLayout(right)
+
+        self.level_timer = QTimer(self)
+        self.level_timer.setInterval(LEVEL_MS)
+        self.level_timer.timeout.connect(self._update_level)
+        self._update_level()
 
         self.btn_record.pressed.connect(self._on_record_pressed)
         self.btn_record.released.connect(self._on_record_released)
@@ -325,6 +355,10 @@ class MainWindow(QMainWindow):
             group.addAction(act)
             model_menu.addAction(act)
 
+        threshold = QAction(tr("menu_threshold"), self)
+        threshold.triggered.connect(self._change_threshold)
+        m_settings.addAction(threshold)
+
         lang_menu = self.menuBar().addMenu(tr("menu_language"))
         group = QActionGroup(lang_menu)
         for code, name in i18n.LANGUAGES:
@@ -341,6 +375,26 @@ class MainWindow(QMainWindow):
         about.triggered.connect(self._about)
         m_help.addAction(about)
 
+    def _change_threshold(self) -> None:
+        """Réglages → Audio_Treshold de l'exercice 1 (enregistré)."""
+        value, ok = QInputDialog.getDouble(
+            self, tr("threshold_title"), tr("threshold_label"),
+            self.settings.audio_threshold, 0.0, 1.0, 5, step=0.005)
+        if ok:
+            self.settings.audio_threshold = value
+            self.settings.save()
+            self.exercise1.threshold = value
+            self.slider_audio.threshold = value
+            self._update_level()
+
+    def _update_level(self) -> None:
+        """Exercice 2 : Field_Level et Slider_Audio = Audio_Level pendant l'enregistrement."""
+        level = self.recorder.level
+        self.level_label.setText("-" if level is None else f"{level:.3f}")
+        self.slider_audio.show_level(level)
+        if level is None:
+            self.level_timer.stop()
+
     def _retranslate(self) -> None:
         """Textes fixes de la fenêtre dans la langue courante."""
         self.btn_record.setToolTip(tr("tip_record"))
@@ -348,6 +402,7 @@ class MainWindow(QMainWindow):
         self.btn_down.setToolTip(tr("tip_down"))
         self.btn_up.setToolTip(tr("tip_up"))
         self.tips_label.setText(tr("tips"))
+        self.level_caption.setText(tr("ex1_level"))
         for ex, b in self.exercise_buttons.items():
             b.setText(tr("exercise", n=ex))
         self.exercise1.retranslate()
@@ -639,6 +694,7 @@ class MainWindow(QMainWindow):
         self.record_index = self.top
         self.btn_record.setProperty("recording", True)
         self.btn_record.style().polish(self.btn_record)
+        self.level_timer.start()
         self.speech_label.setText(f"<b style='color:{COLOR_MISS}'>{html.escape(tr('recording'))}</b><br>"
                                   f"{html.escape(tr('recording_hint'))}")
         self._refresh()

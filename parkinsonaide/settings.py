@@ -17,6 +17,11 @@ def app_dir() -> Path:
 
 SETTINGS_FILE = app_dir() / "settings.json"
 
+# Audio_Treshold par défaut : niveau RMS du micro (0.0 à 1.0, pleine échelle = 1.0) au-dessus
+# duquel l'exercice 1 considère que le patient parle assez fort. 0.1 ≈ -20 dBFS.
+# Réglable dans Réglages → Seuil du niveau audio, et enregistré dans settings.json.
+AUDIO_THRESHOLD = 0.1
+
 
 @dataclass
 class Settings:
@@ -29,6 +34,8 @@ class Settings:
     language: str = "fr"
     # Dernier exercice affiché : 1 ou 2
     exercise: int = 2
+    # Audio_Treshold de l'exercice 1
+    audio_threshold: float = AUDIO_THRESHOLD
     extra: dict = field(default_factory=dict)
 
     @classmethod
