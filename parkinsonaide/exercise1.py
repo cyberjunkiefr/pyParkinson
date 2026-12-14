@@ -6,7 +6,7 @@ compte à rebours de préparation (Field_Timer de -3 à 0, pas d'icône), puis l
 Changer de partie, cliquer sur « Arrêter » ou quitter l'exercice arrête la série.
 Pendant la tenue (Field_Timer > 0), le fond de Field_Timer devient vert si le niveau du micro
 (Audio_Level) dépasse Audio_Treshold, orange sinon ; blanc le reste du temps.
-Field_Level et Slider_Audio (0.000 à 0.350) affichent Audio_Level en continu pendant la série,
+Field_Level et Slider_Audio (Audio_Min à Audio_Max) affichent Audio_Level en continu pendant la série,
 en vert au-dessus d'Audio_Treshold et en orange en dessous.
 """
 
@@ -238,6 +238,10 @@ class Exercise1Widget(QWidget):
     def threshold(self, value: float) -> None:
         self.slider_audio.threshold = value
         self._update_level()
+
+    def set_level_range(self, minimum: float, maximum: float) -> None:
+        """Slider_Audio va de Audio_Min à Audio_Max."""
+        self.slider_audio.set_range(minimum, maximum)
 
     # ------------------------------------------------------------------ déroulement
     def running(self) -> bool:

@@ -12,7 +12,8 @@ from pathlib import Path
 from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
 from PySide6.QtWidgets import (
-    QButtonGroup, QDialog, QDialogButtonBox, QFileDialog, QFrame, QGridLayout, QInputDialog, QHBoxLayout, QLabel,
+    QButtonGroup, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QGridLayout,
+    QHBoxLayout, QLabel,
     QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QStackedWidget,
     QVBoxLayout, QWidget,
 )
@@ -132,6 +133,50 @@ class EditPhrasesDialog(QDialog):
         return self.editor.toPlainText().splitlines()
 
 
+class AudioDialog(QDialog):
+    """Réglages → Audio : Audio_Treshold, Audio_Min, Audio_Max et Audio_Gain (enregistrés)."""
+
+    def __init__(self, settings: Settings, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(tr("audio_title"))
+        form = QFormLayout(self)
+
+        def spin(value: float, maximum: float, decimals: int, step: float) -> QDoubleSpinBox:
+            sb = QDoubleSpinBox()
+            sb.setRange(0.0, maximum)
+            sb.setDecimals(decimals)
+            sb.setSingleStep(step)
+            sb.setValue(value)
+            sb.setMinimumWidth(140)
+            return sb
+
+        self.threshold = spin(settings.audio_threshold, 1.0, 3, 0.005)
+        self.threshold.setToolTip(tr("audio_threshold_tip"))
+        self.minimum = spin(settings.audio_min, 1.0, 3, 0.005)
+        self.maximum = spin(settings.audio_max, 1.0, 3, 0.005)
+        self.gain = spin(settings.audio_gain, 1000.0, 2, 1.0)
+        self.gain.setToolTip(tr("audio_gain_tip"))
+        form.addRow(tr("audio_threshold"), self.threshold)
+        form.addRow(tr("audio_min"), self.minimum)
+        form.addRow(tr("audio_max"), self.maximum)
+        form.addRow(tr("audio_gain"), self.gain)
+        self.error = QLabel()
+        self.error.setStyleSheet(f"color: {COLOR_MISS};")
+        form.addRow(self.error)
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("ok"))
+        buttons.button(QDialogButtonBox.Cancel).setText(tr("cancel"))
+        buttons.accepted.connect(self.accept)
+        buttons.rejected.connect(self.reject)
+        form.addRow(buttons)
+
+    def accept(self) -> None:
+        if self.maximum.value() <= self.minimum.value():
+            self.error.setText(tr("audio_range_error"))
+            return
+        super().accept()
+
+
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
@@ -158,6 +203,8 @@ class MainWindow(QMainWindow):
         self._build_ui()
         self._build_menus()
         self._retranslate()
+        # Au démarrage : si le XVF3800 est branché, AGC coupé et gain du micro = Audio_Gain.
+        self.xvf_version, self.xvf_configured = xvf3800.configure(self.settings.audio_gain)
         self._select_microphone(self.settings.input_device, initial=True)
         self._load_initial_file()
         self._load_model_async()
@@ -192,6 +239,7 @@ class MainWindow(QMainWindow):
         outer.addWidget(self.pages, 1)
         self.exercise1 = Exercise1Widget(ICONS, device=lambda: self.recorder.device)
         self.exercise1.threshold = self.settings.audio_threshold
+        self.exercise1.set_level_range(self.settings.audio_min, self.settings.audio_max)
         self.pages.addWidget(self.exercise1)
         page2 = QWidget()
         self.pages.addWidget(page2)
@@ -298,6 +346,7 @@ class MainWindow(QMainWindow):
             level_col.addWidget(lab)
         right.addLayout(level_col, 0, 0)
         self.slider_audio = AudioBar(self.settings.audio_threshold, border=3)
+        self.slider_audio.set_range(self.settings.audio_min, self.settings.audio_max)
         self.slider_audio.setFixedHeight(34)
         right.addWidget(self.slider_audio, 0, 1, Qt.AlignVCenter)
         buttons = QHBoxLayout()
@@ -355,9 +404,9 @@ class MainWindow(QMainWindow):
             group.addAction(act)
             model_menu.addAction(act)
 
-        threshold = QAction(tr("menu_threshold"), self)
-        threshold.triggered.connect(self._change_threshold)
-        m_settings.addAction(threshold)
+        audio_settings = QAction(tr("menu_audio"), self)
+        audio_settings.triggered.connect(self._change_audio)
+        m_settings.addAction(audio_settings)
 
         lang_menu = self.menuBar().addMenu(tr("menu_language"))
         group = QActionGroup(lang_menu)
@@ -375,17 +424,26 @@ class MainWindow(QMainWindow):
         about.triggered.connect(self._about)
         m_help.addAction(about)
 
-    def _change_threshold(self) -> None:
-        """Réglages → Audio_Treshold de l'exercice 1 (enregistré)."""
-        value, ok = QInputDialog.getDouble(
-            self, tr("threshold_title"), tr("threshold_label"),
-            self.settings.audio_threshold, 0.0, 1.0, 5, step=0.005)
-        if ok:
-            self.settings.audio_threshold = value
-            self.settings.save()
-            self.exercise1.threshold = value
-            self.slider_audio.threshold = value
-            self._update_level()
+    def _change_audio(self) -> None:
+        """Réglages → Audio : seuil, plage de Slider_Audio et gain du XVF3800 (enregistrés)."""
+        dlg = AudioDialog(self.settings, self)
+        if dlg.exec() != QDialog.Accepted:
+            return
+        st = self.settings
+        gain_changed = dlg.gain.value() != st.audio_gain
+        st.audio_threshold = dlg.threshold.value()
+        st.audio_min = dlg.minimum.value()
+        st.audio_max = dlg.maximum.value()
+        st.audio_gain = dlg.gain.value()
+        st.save()
+        for bar in (self.exercise1, self.slider_audio):
+            bar.threshold = st.audio_threshold
+        self.exercise1.set_level_range(st.audio_min, st.audio_max)
+        self.slider_audio.set_range(st.audio_min, st.audio_max)
+        self._update_level()
+        if gain_changed:
+            self.xvf_version, self.xvf_configured = xvf3800.configure(st.audio_gain)
+            self._update_mic_info()
 
     def _update_level(self) -> None:
         """Exercice 2 : Field_Level et Slider_Audio = Audio_Level pendant l'enregistrement."""
@@ -483,6 +541,8 @@ class MainWindow(QMainWindow):
         self.stt.language = self.settings.language
         self._build_menus()
         self._retranslate()
+        # Au démarrage : si le XVF3800 est branché, AGC coupé et gain du micro = Audio_Gain.
+        self.xvf_version, self.xvf_configured = xvf3800.configure(self.settings.audio_gain)
         self._select_microphone(self.settings.input_device, initial=True)
         # Le fichier d'exemple de l'autre langue est remplacé par celui de la nouvelle langue.
         if (self.file.path is not None and not self.file.modified and not self.busy
@@ -770,6 +830,8 @@ class MainWindow(QMainWindow):
         self.settings.input_device = name
         if not initial:
             self.settings.save()
+            # Le XVF3800 a pu être branché depuis le démarrage : on le cherche et on le règle à nouveau.
+            self.xvf_version, self.xvf_configured = xvf3800.configure(self.settings.audio_gain)
         try:
             self.recorder.device = audio.find_input_device(name)
             dev_name = (audio.sd.query_devices(self.recorder.device)["name"]
@@ -777,9 +839,17 @@ class MainWindow(QMainWindow):
         except Exception as e:  # noqa: BLE001
             self.recorder.device = None
             dev_name = tr("unavailable", err=e)
-        version = xvf3800.read_version()
-        xvf = tr("xvf_found", v=version) if version else tr("xvf_missing")
-        self.mic_info = tr("mic_info", name=dev_name, xvf=xvf)
+        self.dev_name = dev_name
+        self._update_mic_info()
+
+    def _update_mic_info(self) -> None:
+        if self.xvf_version is None:
+            xvf = tr("xvf_missing")
+        else:
+            xvf = tr("xvf_found", v=self.xvf_version)
+            if not self.xvf_configured:
+                xvf += tr("xvf_config_failed")
+        self.mic_info = tr("mic_info", name=self.dev_name, xvf=xvf)
         self._set_status(self.mic_info)
 
     def _load_model_async(self) -> None:

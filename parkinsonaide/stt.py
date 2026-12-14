@@ -1,4 +1,4 @@
-"""Reconnaissance vocale en français ou en néerlandais avec faster-whisper (open source, licence MIT).
+"""Reconnaissance vocale en français, néerlandais, allemand ou anglais avec faster-whisper (open source, licence MIT).
 
 Le modèle est téléchargé automatiquement au premier lancement puis mis en cache.
 """
@@ -37,7 +37,7 @@ def _is_cuda_error(exc: Exception) -> bool:
 class SpeechToText:
     def __init__(self, model_size: str = "small", language: str = "fr") -> None:
         self.model_size = model_size
-        self.language = language          # code Whisper : "fr" ou "nl"
+        self.language = language          # code Whisper : "fr", "nl", "de" ou "en"
         self._model = None
         self._lock = threading.Lock()
 

@@ -1,4 +1,4 @@
-"""Paramètres persistants (dernier fichier utilisé, modèle de reconnaissance, micro)."""
+"""Paramètres persistants (dernier fichier utilisé, modèle de reconnaissance, micro, audio)."""
 
 from __future__ import annotations
 
@@ -17,11 +17,14 @@ def app_dir() -> Path:
 
 SETTINGS_FILE = app_dir() / "settings.json"
 
-# Audio_Treshold par défaut : niveau RMS du micro (0.0 à 1.0, pleine échelle = 1.0) au-dessus
-# duquel l'exercice 1 considère que le patient parle assez fort. 0.1 ≈ -20 dBFS.
-# Réglable dans Réglages → Seuil du niveau audio, et enregistré dans settings.json.
-AUDIO_THRESHOLD = 0.1
-
+# Valeurs par défaut de Réglages → Audio (voir Docs/FD.md), enregistrées dans settings.json.
+# Audio_Treshold : niveau RMS du micro (0.0 à 1.0, pleine échelle = 1.0) au-dessus duquel le
+# patient parle assez fort. Audio_Min / Audio_Max : plage de Slider_Audio.
+# Audio_Gain : AUDIO_MGR_MIC_GAIN envoyé au ReSpeaker XVF3800 au démarrage.
+AUDIO_THRESHOLD = 0.090
+AUDIO_MIN = 0.000
+AUDIO_MAX = 0.350
+AUDIO_GAIN = 100.00
 
 @dataclass
 class Settings:
@@ -30,12 +33,15 @@ class Settings:
     model_size: str = "small"
     # Nom (ou partie du nom) du périphérique d'entrée ; vide = recherche du XVF3800 puis défaut
     input_device: str = ""
-    # Langue de l'interface et de la reconnaissance vocale : "fr" ou "nl"
+    # Langue de l'interface et de la reconnaissance vocale : "fr", "nl", "de" ou "en"
     language: str = "fr"
     # Dernier exercice affiché : 1 ou 2
     exercise: int = 2
-    # Audio_Treshold de l'exercice 1
+    # Réglages → Audio
     audio_threshold: float = AUDIO_THRESHOLD
+    audio_min: float = AUDIO_MIN
+    audio_max: float = AUDIO_MAX
+    audio_gain: float = AUDIO_GAIN
     extra: dict = field(default_factory=dict)
 
     @classmethod

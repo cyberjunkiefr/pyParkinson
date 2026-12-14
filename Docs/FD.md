@@ -10,7 +10,12 @@ We will be using a microphone of the type SEEED STUDIO XVF3800. It is a highly c
 
 The program ,  must  be a Python app.
 
-The program has two exercises
+At the start of the program it must check if a rXVF3800is connected and if so the program must set the following parameters:
+
+- PP_AGCONOFF			0	
+- AUDIO_MGR_MIC_GAIN         Audio_Gain is a float that can set in  the  menu->Settings->Audio and is saved (initial value = 100.00)
+
+he program has two exercises
 
 ##### Exercise 1
 
@@ -108,7 +113,11 @@ Field_Timer = 0
 
 Audio_Level is the floating point mesured at the microphone
 
-Audio_ Treshold is a float that can set in  the  menu->Settings and is saved 
+Audio_ Treshold is a float that can set in  the  menu->Settings->Audio and is saved (initial value = 0.090)
+
+Audio_ Min is a float that can set in  the  menu->Settings->Audio and is saved (initial value = 0.000)
+
+Audio_ Max is a float that can set in  the  menu->Settings->Audio and is saved (initial value = 0.350)
 
 ```
 Field_Level=Audio_Level
@@ -120,7 +129,7 @@ while Field_Timer > 0 :
    		Field_Timer.background_color=orange 
 ```
 
-Slider_Audio is an horizontal slider with minimum 0.000 and maximum 0.350 and value is Audio_Level
+Slider_Audio is an horizontal slider with minimum=Audio_Min and maximum=Audio_Max and value is Audio_Level
 
 ```
 Field_Level=Audio_Level
@@ -134,7 +143,7 @@ else:
 
 Exercise 2
 
-The app uses a text file containing a certain number of phrases in french or in dutch
+The app uses a text file containing a certain number of phrases in French, Dutch, German or English
 
 The app must be able to load, save, create and modify the text file.
 
@@ -205,9 +214,9 @@ Information about the configuration Seeed studio ReSpeaker XVF3800 microphone ca
 
 - \Docs\respeaker_get_doa.py
 
-  The API that handels the speech-to-text part must be open source and be able to handle french and dutch language.
+  The API that handels the speech-to-text part must be open source and be able to handle French, Dutch, German and English language.
 
-  All text in the program must be in french and dutch
+  All text in the program must be in French, Dutch, German and English
 
   When moving the sentences with the up and down buttons, the result of the speech-to-text will also move and text and the score will be remembered- This memory will reset at startup or loading of a new text file.   .
 

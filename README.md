@@ -1,13 +1,21 @@
 # ParkinsonAide — why, where and how
 
-ParkinsonAide is a small Windows desktop app for practising speech at home. You read a French or Dutch
-phrase aloud, the app transcribes what it heard, and it shows which words came through and gives a score.
+ParkinsonAide is a small Windows desktop app for practising speech at home. It has two exercises,
+chosen with the **EXERCICE 1 / EXERCICE 2** buttons at the top of the window:
 
-**Language**: the *Langue / Taal* menu switches between French and Dutch. The choice sets both the
+- **Exercise 1: voice (sustained "A")**. Hold an "A" for 10 seconds (part 1), or hold it briefly and then
+  slide the pitch up (part 2) or down (part 3). A countdown, a repetition counter and a live loudness
+  bar show whether the voice is loud enough.
+- **Exercise 2: phrases**. Read a French, Dutch, German or English phrase aloud. The app transcribes what it heard, shows
+  which words came through and gives a score.
+
+**Language**: the *Langue / Taal / Sprache / Language* menu switches between French, Dutch, German and
+English. The choice sets both the
 interface text and the speech-recognition language, and is remembered. If the example phrase file is
-open, it is swapped for the example in the other language (`phrases_exemple.txt` / `zinnen_voorbeeld.txt`).
+open, it is swapped for the example in the new language (`phrases_exemple.txt` / `zinnen_voorbeeld.txt` /
+`beispielsaetze.txt` / `example_phrases.txt`).
 
-**Keyboard**: the four buttons can also be used with the arrow keys:
+**Keyboard**: in Exercise 2 the four buttons can also be used with the arrow keys:
 
 | Key | Button | Action |
 |---|---|---|
@@ -31,12 +39,17 @@ Many people with Parkinson's disease develop speech changes (*hypokinetic dysart
 - less precise articulation, with word endings and consonants getting blurred,
 - a flatter, more monotone delivery and sometimes rushed speech.
 
-Speech therapy helps, but it depends on **regular, repeated practice**, and most of that practice
+Speech therapy (for example LSVT LOUD-style programmes) helps, but it depends on **regular, repeated
+practice**, and most of that practice
 happens at home without a therapist there to say whether a sentence was clear.
 
 ### The idea
 
-Use a speech-recognition engine as an **impartial listener**:
+**Exercise 1** trains the voice itself: loudness and pitch range. The patient holds an "A" and watches a
+level bar that turns **green** above a loudness threshold and **orange** below it, so "loud enough" is
+something they can see rather than guess.
+
+**Exercise 2** trains intelligibility. It uses a speech-recognition engine as an **impartial listener**:
 
 > If a machine can understand you, a person across the room probably can too.
 
@@ -49,8 +62,10 @@ without needing someone else in the room.
 
 | Choice | Reason |
 |---|---|
+| **Fixed rhythm in Exercise 1** | 10 repetitions, each with a 3-second red countdown, then the hold. The patient only has to follow the screen. |
+| **Adjustable loudness threshold** | What "loud enough" means depends on the microphone, the room and the patient. The therapist sets it once in *Settings → Audio*. |
 | **Hold-to-talk button** | One simple gesture with no menus. Recording continues 0.5 s after release so the last word isn't cut off. |
-| **Large text, few buttons (or arrow keys), French or Dutch UI** | Built for elderly users and users with reduced motor control. |
+| **Large text, few buttons (or arrow keys), French, Dutch, German or English UI** | Built for elderly users and users with reduced motor control. |
 | **Known phrase list** | The score is only meaningful when the target is known. Therapists or relatives can write phrase files that target specific sounds. |
 | **No "hint" to the recogniser** | Whisper is **not** given the expected sentence (`initial_prompt`). Hinting would make it "hear" words that weren't clearly spoken, which would defeat the purpose. |
 | **Offline, open-source STT** | Audio never leaves the PC (privacy), there are no subscriptions, and it works without internet after the first model download. |
@@ -78,27 +93,78 @@ without needing someone else in the room.
 |---|---|---|
 | Program | this repository (`python -m parkinsonaide` or `ParkinsonAide.bat`) | `%LOCALAPPDATA%\Programs\ParkinsonAide\` (per-user install, no admin needed) or `C:\Program Files\ParkinsonAide\` if installed for all users |
 | Phrase files (`*.txt`) | `phrases\` in the repository | `Documents\ParkinsonAide\` |
+| Exercise icons, button icons | `icons\` | bundled in the program folder |
 | Settings | `%APPDATA%\ParkinsonAide\settings.json` | same |
 | Last recording | `%APPDATA%\ParkinsonAide\derniere_prise.wav` | same |
 | Whisper speech model | Hugging Face cache: `%USERPROFILE%\.cache\huggingface\hub\` | same |
-| Installer output | `dist\ParkinsonAide-Setup-<version>.exe` (built with `installer\build.ps1`) | — |
+| Installer output | `dist\ParkinsonAide-Setup-<version>.exe` (built with `parkinsonaide\installer\build.ps1`) | — |
 
 ### Where to find things in the repository
 
 | Path | Contents |
 |---|---|
 | `parkinsonaide/` | Application source code (see [How](#how-it-works)) |
-| `installer/` | PyInstaller spec, Inno Setup script, `build.ps1` |
-| `phrases/` | Example phrase files (`phrases_exemple.txt` French, `zinnen_voorbeeld.txt` Dutch) |
-| `icons/`, `pictures/` | Button icons and the GUI mock-up |
-| `Docs/FD.md` | Original functional specification |
+| `parkinsonaide/installer/` | PyInstaller spec, Inno Setup script, icon generator, `build.ps1` |
+| `phrases/` | Example phrase files (`phrases_exemple.txt` French, `zinnen_voorbeeld.txt` Dutch, `beispielsaetze.txt` German, `example_phrases.txt` English) |
+| `icons/`, `pictures/` | Button and Exercise 1 icons (`Asustain`, `AtoneUp`, `AtoneDown`), GUI mock-ups |
+| `Docs/FD.md` | Functional specification (both exercises) |
+| `requirements.txt` | Python dependencies (optional NVIDIA GPU packages commented out) |
+| `ParkinsonAide.bat` | Starts the app from source |
 | `Docs/` | XVF3800 user guide, `xvf_host` usage and sample scripts, ReSpeaker Console installer |
 
 ---
 
 ## How it works
 
-### Overview
+### Getting started from source
+
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements.txt
+.venv\Scripts\python -m parkinsonaide      # or double-click ParkinsonAide.bat
+```
+
+### Building the installer
+
+```powershell
+.venv\Scripts\pip install pyinstaller
+winget install JRSoftware.InnoSetup
+powershell -ExecutionPolicy Bypass -File parkinsonaide\installer\build.ps1
+```
+
+The version comes from `parkinsonaide/__init__.py` (`__version__`); the result is
+`dist\ParkinsonAide-Setup-<version>.exe`.
+
+### Exercise 1: sustained "A": `parkinsonaide/exercise1.py`, `levelbar.py`
+
+- Choose **part 1, 2 or 3** and press **Démarrer**. A series is **10 repetitions** (*Field_Counter*).
+- Each repetition starts with a **3-second preparation countdown** (the timer runs −3 → 0 in red, no
+  icon). Then the hold starts and an icon shows what to do:
+
+  | Part | Second 1 | From second 2 | Hold ends at |
+  |---|---|---|---|
+  | 1 | sustain "A" | sustain "A" | 10 s |
+  | 2 | sustain "A" | tone **up** | 6 s |
+  | 3 | sustain "A" | tone **down** | 6 s |
+
+- **Loudness**: `LevelMeter` (in `audio.py`) opens the chosen microphone and computes the **RMS of each
+  50 ms block** (0.0 – 1.0, full scale = 1.0). Ten times a second this updates the level bar
+  (*Slider_Audio*, from *Audio_Min* to *Audio_Max*, default 0.000 – 0.350, with a black marker at the threshold) and the number next to it.
+  Above the threshold the bar is green, below it orange. During the hold the **timer box** takes the
+  same colour, so the patient can see at a glance whether they are loud enough.
+- *Settings → Audio* sets and saves the threshold (*Audio_Treshold*, default `0.090`), the bar's
+  range (*Audio_Min* `0.000`, *Audio_Max* `0.350`) and the XVF3800 microphone gain (*Audio_Gain*, default `100.00`).
+- **XVF3800 at startup**: if the ReSpeaker XVF3800 is connected, the app switches its automatic gain
+  control off (`PP_AGCONOFF = 0`) so the level bar shows the patient's real loudness, and sets
+  `AUDIO_MGR_MIC_GAIN` to *Audio_Gain*. The gain is sent again whenever it is changed, and whenever a
+  microphone is chosen in the menu. If the device is found but cannot be written to (for example when
+  Windows has not given libusb access to its control interface), the status bar says
+  *XVF3800 settings not applied*.
+- Pressing **Arrêter**, choosing another part or switching to Exercise 2 stops the series.
+
+### Exercise 2: phrases, overview
+
+The same level bar is shown while recording in Exercise 2.
 
 ```
  ┌───────────┐  hold   ┌───────────────┐ release +0.5 s ┌──────────────┐
@@ -153,7 +219,7 @@ is connected and show its version. The audio itself goes through the normal Wind
   to `large-v3` in *Réglages*.
 - The model is loaded **in a background thread** at startup and downloaded into the Hugging Face
   cache on first use.
-- Settings used: `language="fr"` or `"nl"` (from the *Langue / Taal* menu), `beam_size=5`, `vad_filter=True` (skips silence),
+- Settings used: `language="fr"`, `"nl"`, `"de"` or `"en"` (from the *Langue / Taal / Sprache / Language* menu), `beam_size=5`, `vad_filter=True` (skips silence),
   `condition_on_previous_text=False`, `compute_type="int8"`.
 - **GPU with automatic CPU fallback**: `device="auto"` uses CUDA when it's present. If the NVIDIA
   libraries (cuBLAS / cuDNN) are missing, loading or transcribing raises a CUDA/DLL error. The app
@@ -188,12 +254,17 @@ is connected and show its version. The audio itself goes through the normal Wind
 ### 6. Settings: `parkinsonaide/settings.py`
 
 `%APPDATA%\ParkinsonAide\settings.json` stores the last phrase file, the chosen microphone, the
-model size and the language (`fr` / `nl`). All interface text lives in `parkinsonaide/i18n.py`.
+model size, the language (`fr` / `nl` / `de` / `en`), the last exercise shown and the audio settings
+(threshold, bar minimum and maximum, XVF3800 gain). All interface text lives in `parkinsonaide/i18n.py`.
 
 ---
 
 ## Limitations to keep in mind
 
+- Exercise 1's level is the raw RMS of the microphone signal. It depends on the microphone, its gain,
+  the distance to the mouth and the XVF3800's own processing, so the threshold has to be set per setup.
+  It is not a calibrated dB SPL measurement, and Exercise 1 does not measure pitch: the up/down icons
+  are cues only.
 - The score measures **intelligibility to a speech recogniser**, not voice loudness, pitch or
   prosody directly. A loud but slurred phrase and a clear but quiet one can both score badly, for
   different reasons. Use the replay button to listen for those.

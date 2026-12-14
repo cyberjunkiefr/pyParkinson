@@ -34,8 +34,39 @@ DEFAULT_PHRASES_NL = [
     "Morgen gaan we onze vrienden op het platteland bezoeken.",
 ]
 
+DEFAULT_PHRASES_DE = [
+    "Guten Morgen, ich heiße Anna und wohne in Köln.",
+    "Heute ist schönes Wetter, lass uns spazieren gehen.",
+    "Die Katze schläft ruhig auf dem Sofa.",
+    "Ich hätte gern ein Brot und zwei Brötchen, bitte.",
+    "Die Kinder spielen nach der Schule im Garten.",
+    "Mein Bruder fährt jeden Morgen mit dem Zug.",
+    "Am Samstagmorgen gehen wir auf den Markt.",
+    "Die Gemüsesuppe ist fertig, kommt essen.",
+    "Können Sie bitte etwas lauter sprechen?",
+    "Ich höre gern Musik, während ich ein Buch lese.",
+    "Der Briefträger bringt die Post um zehn Uhr.",
+    "Morgen besuchen wir unsere Freunde auf dem Land.",
+]
+
+DEFAULT_PHRASES_EN = [
+    "Good morning, my name is Anna and I live in London.",
+    "The weather is lovely today, let's go for a walk.",
+    "The cat is sleeping quietly on the sofa.",
+    "I would like a loaf of bread and two rolls, please.",
+    "The children play in the garden after school.",
+    "My brother takes the train every morning.",
+    "On Saturday morning we go to the market.",
+    "The vegetable soup is ready, come and eat.",
+    "Could you speak a little louder, please?",
+    "I like listening to music while I read a book.",
+    "The postman brings the letters at ten o'clock.",
+    "Tomorrow we are going to visit our friends in the country.",
+]
+
 # Phrases d'exemple par langue / Voorbeeldzinnen per taal
-DEFAULT_PHRASES = {"fr": DEFAULT_PHRASES_FR, "nl": DEFAULT_PHRASES_NL}
+DEFAULT_PHRASES = {"fr": DEFAULT_PHRASES_FR, "nl": DEFAULT_PHRASES_NL,
+                   "de": DEFAULT_PHRASES_DE, "en": DEFAULT_PHRASES_EN}
 
 
 class PhraseFile:

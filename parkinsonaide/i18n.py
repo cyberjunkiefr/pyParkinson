@@ -1,4 +1,5 @@
-"""Textes de l'interface en français et en néerlandais / Teksten van de interface in het Frans en Nederlands.
+"""Textes de l'interface en français, néerlandais, allemand et anglais /
+Teksten van de interface in het Frans, Nederlands, Duits en Engels.
 
 La langue choisie sert aussi de langue pour la reconnaissance vocale.
 """
@@ -8,11 +9,16 @@ from __future__ import annotations
 from PySide6.QtCore import QLibraryInfo, QLocale, QTranslator
 from PySide6.QtWidgets import QApplication
 
-LANGUAGES = [("fr", "Français"), ("nl", "Nederlands")]
+LANGUAGES = [("fr", "Français"), ("nl", "Nederlands"), ("de", "Deutsch"), ("en", "English")]
 DEFAULT_LANGUAGE = "fr"
 
 # Fichier d'exemple livré pour chaque langue / Voorbeeldbestand per taal.
-EXAMPLE_FILES = {"fr": "phrases_exemple.txt", "nl": "zinnen_voorbeeld.txt"}
+EXAMPLE_FILES = {"fr": "phrases_exemple.txt", "nl": "zinnen_voorbeeld.txt",
+                 "de": "beispielsaetze.txt", "en": "example_phrases.txt"}
+
+# Locale Qt de chaque langue (boîtes de dialogue standard, séparateur décimal…).
+QT_LOCALES = {"fr": (QLocale.French, QLocale.France), "nl": (QLocale.Dutch, QLocale.Netherlands),
+              "de": (QLocale.German, QLocale.Germany), "en": (QLocale.English, QLocale.UnitedKingdom)}
 
 _lang = DEFAULT_LANGUAGE
 _qt_translator: QTranslator | None = None
@@ -53,11 +59,17 @@ TEXTS: dict[str, dict[str, str]] = {
         "menu_settings": "&Réglages",
         "menu_mic": "&Microphone",
         "menu_model": "Modèle de &reconnaissance vocale",
-        "menu_threshold": "&Seuil du niveau audio…",
-        "threshold_title": "Seuil du niveau audio",
-        "threshold_label": "Seuil (0.0 – 1.0) de l'exercice 1 :\n"
-                           "au-dessus, le fond du chronomètre devient vert, en dessous orange.",
-        "menu_language": "&Langue / Taal",
+        "menu_audio": "&Audio…",
+        "audio_title": "Réglages audio",
+        "audio_threshold": "Seuil (Audio_Treshold)",
+        "audio_threshold_tip": "Au-dessus du seuil, le niveau est vert ; en dessous, orange.",
+        "audio_min": "Minimum de la barre de niveau",
+        "audio_max": "Maximum de la barre de niveau",
+        "audio_gain": "Gain du micro XVF3800",
+        "audio_gain_tip": "AUDIO_MGR_MIC_GAIN, envoyé au ReSpeaker XVF3800 au démarrage "
+                          "et à chaque modification.",
+        "audio_range_error": "Le maximum doit être plus grand que le minimum.",
+        "menu_language": "&Langue / Taal / Sprache / Language",
         "menu_help": "&Aide",
         "act_about": "À &propos",
         "mic_auto": "Automatique (ReSpeaker XVF3800 si présent)",
@@ -124,6 +136,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "default_device": "périphérique par défaut",
         "unavailable": "indisponible ({err})",
         "xvf_found": " — XVF3800 détecté (firmware {v})",
+        "xvf_config_failed": " — réglages XVF3800 non appliqués",
         "xvf_missing": " — XVF3800 non détecté",
         "mic_info": "Microphone : {name}{xvf}",
         "model_loading": "Chargement du modèle de reconnaissance vocale « {size} »… "
@@ -139,7 +152,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "about": "<b>ParkinsonAide</b><br>Aide à l'entraînement de la parole pour les personnes "
                  "atteintes de la maladie de Parkinson.<br><br>"
                  "Reconnaissance vocale : faster-whisper (OpenAI Whisper, open source, licence MIT), "
-                 "en français et en néerlandais.<br>"
+                 "en français, néerlandais, allemand et anglais.<br>"
                  "Microphone conseillé : Seeed Studio ReSpeaker XVF3800.",
     },
     "nl": {
@@ -174,11 +187,17 @@ TEXTS: dict[str, dict[str, str]] = {
         "menu_settings": "&Instellingen",
         "menu_mic": "&Microfoon",
         "menu_model": "&Spraakherkenningsmodel",
-        "menu_threshold": "&Drempel geluidsniveau…",
-        "threshold_title": "Drempel geluidsniveau",
-        "threshold_label": "Drempel (0.0 – 1.0) voor oefening 1:\n"
-                           "erboven wordt de achtergrond van de timer groen, eronder oranje.",
-        "menu_language": "&Langue / Taal",
+        "menu_audio": "&Audio…",
+        "audio_title": "Audio-instellingen",
+        "audio_threshold": "Drempel (Audio_Treshold)",
+        "audio_threshold_tip": "Boven de drempel is het niveau groen, eronder oranje.",
+        "audio_min": "Minimum van de niveaubalk",
+        "audio_max": "Maximum van de niveaubalk",
+        "audio_gain": "Versterking XVF3800-microfoon",
+        "audio_gain_tip": "AUDIO_MGR_MIC_GAIN, naar de ReSpeaker XVF3800 gestuurd bij het opstarten "
+                          "en bij elke wijziging.",
+        "audio_range_error": "Het maximum moet groter zijn dan het minimum.",
+        "menu_language": "&Langue / Taal / Sprache / Language",
         "menu_help": "&Help",
         "act_about": "&Over",
         "mic_auto": "Automatisch (ReSpeaker XVF3800 indien aanwezig)",
@@ -239,6 +258,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "default_device": "standaardapparaat",
         "unavailable": "niet beschikbaar ({err})",
         "xvf_found": " — XVF3800 gevonden (firmware {v})",
+        "xvf_config_failed": " — XVF3800-instellingen niet toegepast",
         "xvf_missing": " — XVF3800 niet gevonden",
         "mic_info": "Microfoon: {name}{xvf}",
         "model_loading": "Spraakherkenningsmodel „{size}” wordt geladen… "
@@ -253,8 +273,250 @@ TEXTS: dict[str, dict[str, str]] = {
         "about": "<b>ParkinsonAide</b><br>Hulpmiddel om spraak te oefenen voor mensen "
                  "met de ziekte van Parkinson.<br><br>"
                  "Spraakherkenning: faster-whisper (OpenAI Whisper, open source, MIT-licentie), "
-                 "in het Frans en het Nederlands.<br>"
+                 "in het Frans, Nederlands, Duits en Engels.<br>"
                  "Aanbevolen microfoon: Seeed Studio ReSpeaker XVF3800.",
+    },
+    "de": {
+        "exercise": "ÜBUNG {n}",
+        "ex1_part": "Teil {p}",
+        "ex1_start": "Start",
+        "ex1_stop": "Stopp",
+        "ex1_counter": "Wiederholung",
+        "ex1_timer": "Sekunden",
+        "ex1_level": "Pegel",
+        "ex1_tips": (
+            "<b style='font-size:15pt'>Übung 1: der Laut „A“</b><br><br>"
+            "Wählen Sie einen Teil und klicken Sie auf „Start“. Atmen Sie während des Countdowns "
+            "(graue Zahlen) tief ein. Sobald das Symbol erscheint, sagen Sie laut „A“ und halten es.<br><br>"
+            "• Teil 1: Halten Sie das „A“ auf derselben Tonhöhe.<br>"
+            "• Teil 2: Halten Sie das „A“ und gehen Sie mit der Stimme nach oben, sobald der Pfeil nach oben erscheint.<br>"
+            "• Teil 3: Halten Sie das „A“ und gehen Sie mit der Stimme nach unten, sobald der Pfeil nach unten erscheint.<br><br>"
+            "<span style='font-size:11pt'>Ein anderer Teil oder ein Klick auf „Stopp“ "
+            "bricht die Serie ab.</span>"
+        ),
+        "tip_record": "Gedrückt halten, während Sie den Satz vorlesen (Taste ←)",
+        "tip_play": "Letzte Aufnahme anhören (Taste →)",
+        "tip_down": "Vorheriger Satz (Taste ↓)",
+        "tip_up": "Nächster Satz (Taste ↑)",
+        "menu_file": "&Datei",
+        "act_new": "&Neu…",
+        "act_open": "Ö&ffnen…",
+        "act_save": "&Speichern",
+        "act_save_as": "Speichern &unter…",
+        "act_edit": "Sätze &bearbeiten…",
+        "act_quit": "&Beenden",
+        "menu_settings": "&Einstellungen",
+        "menu_mic": "&Mikrofon",
+        "menu_model": "&Spracherkennungsmodell",
+        "menu_audio": "&Audio…",
+        "audio_title": "Audio-Einstellungen",
+        "audio_threshold": "Schwelle (Audio_Treshold)",
+        "audio_threshold_tip": "Über der Schwelle ist der Pegel grün, darunter orange.",
+        "audio_min": "Minimum der Pegelanzeige",
+        "audio_max": "Maximum der Pegelanzeige",
+        "audio_gain": "Verstärkung des XVF3800-Mikrofons",
+        "audio_gain_tip": "AUDIO_MGR_MIC_GAIN, wird beim Start und bei jeder Änderung "
+                          "an das ReSpeaker XVF3800 gesendet.",
+        "audio_range_error": "Das Maximum muss größer als das Minimum sein.",
+        "menu_language": "&Langue / Taal / Sprache / Language",
+        "menu_help": "&Hilfe",
+        "act_about": "Ü&ber",
+        "mic_auto": "Automatisch (ReSpeaker XVF3800, falls vorhanden)",
+        "model_tiny": "Sehr schnell (tiny)",
+        "model_base": "Schnell (base)",
+        "model_small": "Ausgewogen (small)",
+        "model_medium": "Genau (medium)",
+        "model_large-v3": "Sehr genau (large-v3)",
+        "tips": (
+            "<b style='font-size:15pt'>Tipps für die Übung</b><br><br>"
+            "• Atmen Sie vor jedem Satz tief ein.<br>"
+            "• Sprechen Sie lauter als gewohnt: Was Ihnen „zu laut“ vorkommt, "
+            "ist oft genau die richtige Lautstärke.<br>"
+            "• Üben Sie jeden Tag 10 bis 15 Minuten, im Stehen oder aufrecht sitzend.<br>"
+            "• Eine Logopädin oder ein Logopäde kann ein passendes Programm vorschlagen (zum Beispiel "
+            "die LSVT-LOUD-Methode, die für Parkinson entwickelt wurde).<br><br>"
+            "<span style='font-size:11pt'>Tastatur: ← aufnehmen (gedrückt halten) · → anhören · "
+            "↓ vorheriger Satz · ↑ nächster Satz</span>"
+        ),
+        "edit_title": "Sätze bearbeiten",
+        "edit_new_title": "Neue Satzdatei",
+        "edit_hint": "Ein Satz pro Zeile. Leere Zeilen werden ignoriert.",
+        "ok": "OK",
+        "cancel": "Abbrechen",
+        "error": "Fehler",
+        "err_open": "Die Datei kann nicht geöffnet werden:\n{path}\n\n{err}",
+        "err_save": "Speichern nicht möglich:\n{err}",
+        "loaded": "Datei geladen: {name} ({n} Sätze)",
+        "saved": "Datei gespeichert: {name}",
+        "unsaved_title": "Ungespeicherte Änderungen",
+        "unsaved_text": "Die Satzdatei wurde geändert. Möchten Sie sie speichern?",
+        "new_unsaved": "Neue Datei nicht gespeichert",
+        "open_title": "Satzdatei öffnen",
+        "save_title": "Satzdatei speichern",
+        "txt_filter": "Textdateien (*.txt);;Alle Dateien (*)",
+        "new_file_name": "neue_saetze.txt",
+        "edited": "Sätze geändert (bitte speichern)",
+        "untitled": "Unbenannt",
+        "phrase_pos": "Satz {i} / {n}",
+        "empty_file": "Die Datei enthält keine Sätze. Verwenden Sie Datei → Sätze bearbeiten.",
+        "instructions": "Halten Sie die rote Taste (oder die Taste ←) gedrückt "
+                        "und lesen Sie den ersten Satz laut vor.",
+        "no_speech": "(keine Sprache erkannt)",
+        "score": "Ergebnis: {s} %",
+        "total": "Gesamtergebnis",
+        "total_count": "{n} Satz/Sätze gelesen",
+        "mic_title": "Mikrofon",
+        "err_record": "Die Aufnahme kann nicht gestartet werden:\n{err}",
+        "recording": "● Aufnahme läuft…",
+        "recording_hint": "Lesen Sie den ersten Satz laut vor und lassen Sie dann die Taste los.",
+        "err_wav": "Die Audiodatei kann nicht gespeichert werden: {err}",
+        "analysing": "Sprache wird analysiert{wait}…",
+        "analysing_wait": " (Modell wird geladen, bitte warten…)",
+        "stt_title": "Spracherkennung",
+        "err_stt": "Fehler bei der Analyse:\n{err}",
+        "play_title": "Wiedergabe",
+        "err_play": "Die Aufnahme kann nicht abgespielt werden:\n{err}",
+        "default_device": "Standardgerät",
+        "unavailable": "nicht verfügbar ({err})",
+        "xvf_found": " — XVF3800 gefunden (Firmware {v})",
+        "xvf_config_failed": " — XVF3800-Einstellungen nicht übernommen",
+        "xvf_missing": " — XVF3800 nicht gefunden",
+        "mic_info": "Mikrofon: {name}{xvf}",
+        "model_loading": "Spracherkennungsmodell „{size}“ wird geladen… "
+                         "(beim ersten Start wird das Modell heruntergeladen)",
+        "model_failed": "Laden des Spracherkennungsmodells fehlgeschlagen",
+        "err_model": "Das Modell „{size}“ kann nicht geladen werden:\n{err}",
+        "ready": "Bereit. {info}",
+        "model_title": "Modell",
+        "wait_busy": "Warten Sie, bis die laufende Analyse beendet ist.",
+        "language_set": "Sprache: Deutsch (Oberfläche und Spracherkennung)",
+        "about_title": "Über ParkinsonAide",
+        "about": "<b>ParkinsonAide</b><br>Sprechtraining für Menschen "
+                 "mit Parkinson.<br><br>"
+                 "Spracherkennung: faster-whisper (OpenAI Whisper, Open Source, MIT-Lizenz), "
+                 "auf Französisch, Niederländisch, Deutsch und Englisch.<br>"
+                 "Empfohlenes Mikrofon: Seeed Studio ReSpeaker XVF3800.",
+    },
+    "en": {
+        "exercise": "EXERCISE {n}",
+        "ex1_part": "Part {p}",
+        "ex1_start": "Start",
+        "ex1_stop": "Stop",
+        "ex1_counter": "Repetition",
+        "ex1_timer": "Seconds",
+        "ex1_level": "Level",
+        "ex1_tips": (
+            "<b style='font-size:15pt'>Exercise 1: the sound “A”</b><br><br>"
+            "Choose a part, then click “Start”. Breathe in well during the countdown "
+            "(grey numbers). When the icon appears, say “A” loudly and hold it.<br><br>"
+            "• Part 1: hold the “A” on the same pitch.<br>"
+            "• Part 2: hold the “A”, then raise the pitch when the up arrow appears.<br>"
+            "• Part 3: hold the “A”, then lower the pitch when the down arrow appears.<br><br>"
+            "<span style='font-size:11pt'>Choosing another part or clicking “Stop” "
+            "ends the series.</span>"
+        ),
+        "tip_record": "Hold down while reading the sentence aloud (← key)",
+        "tip_play": "Listen to the last recording (→ key)",
+        "tip_down": "Previous sentence (↓ key)",
+        "tip_up": "Next sentence (↑ key)",
+        "menu_file": "&File",
+        "act_new": "&New…",
+        "act_open": "&Open…",
+        "act_save": "&Save",
+        "act_save_as": "Save &as…",
+        "act_edit": "&Edit sentences…",
+        "act_quit": "&Quit",
+        "menu_settings": "&Settings",
+        "menu_mic": "&Microphone",
+        "menu_model": "Speech &recognition model",
+        "menu_audio": "&Audio…",
+        "audio_title": "Audio settings",
+        "audio_threshold": "Threshold (Audio_Treshold)",
+        "audio_threshold_tip": "Above the threshold the level is green, below it orange.",
+        "audio_min": "Level bar minimum",
+        "audio_max": "Level bar maximum",
+        "audio_gain": "XVF3800 microphone gain",
+        "audio_gain_tip": "AUDIO_MGR_MIC_GAIN, sent to the ReSpeaker XVF3800 at startup "
+                          "and on every change.",
+        "audio_range_error": "The maximum must be greater than the minimum.",
+        "menu_language": "&Langue / Taal / Sprache / Language",
+        "menu_help": "&Help",
+        "act_about": "&About",
+        "mic_auto": "Automatic (ReSpeaker XVF3800 if present)",
+        "model_tiny": "Very fast (tiny)",
+        "model_base": "Fast (base)",
+        "model_small": "Balanced (small)",
+        "model_medium": "Accurate (medium)",
+        "model_large-v3": "Very accurate (large-v3)",
+        "tips": (
+            "<b style='font-size:15pt'>Tips for the exercise</b><br><br>"
+            "• Take a good breath before each sentence.<br>"
+            "• Speak louder than usual: what feels “too loud” "
+            "is often just the right volume.<br>"
+            "• Practise every day for 10 to 15 minutes, standing or sitting up straight.<br>"
+            "• A speech therapist can suggest a suitable programme (for example the "
+            "LSVT LOUD method, designed for Parkinson's disease).<br><br>"
+            "<span style='font-size:11pt'>Keyboard: ← record (hold) · → listen · "
+            "↓ previous sentence · ↑ next sentence</span>"
+        ),
+        "edit_title": "Edit sentences",
+        "edit_new_title": "New sentence file",
+        "edit_hint": "One sentence per line. Empty lines are ignored.",
+        "ok": "OK",
+        "cancel": "Cancel",
+        "error": "Error",
+        "err_open": "Cannot open the file:\n{path}\n\n{err}",
+        "err_save": "Cannot save:\n{err}",
+        "loaded": "File loaded: {name} ({n} sentences)",
+        "saved": "File saved: {name}",
+        "unsaved_title": "Unsaved changes",
+        "unsaved_text": "The sentence file has been changed. Do you want to save it?",
+        "new_unsaved": "New file not saved",
+        "open_title": "Open a sentence file",
+        "save_title": "Save the sentence file",
+        "txt_filter": "Text files (*.txt);;All files (*)",
+        "new_file_name": "new_sentences.txt",
+        "edited": "Sentences changed (remember to save)",
+        "untitled": "Untitled",
+        "phrase_pos": "Sentence {i} / {n}",
+        "empty_file": "The file contains no sentences. Use File → Edit sentences.",
+        "instructions": "Hold down the red button (or the ← key) "
+                        "and read the first sentence aloud.",
+        "no_speech": "(no speech recognised)",
+        "score": "Score: {s} %",
+        "total": "Total score",
+        "total_count": "{n} sentence(s) read",
+        "mic_title": "Microphone",
+        "err_record": "Cannot start recording:\n{err}",
+        "recording": "● Recording…",
+        "recording_hint": "Read the first sentence aloud, then release the button.",
+        "err_wav": "Cannot save the audio file: {err}",
+        "analysing": "Analysing speech{wait}…",
+        "analysing_wait": " (loading the model, please wait…)",
+        "stt_title": "Speech recognition",
+        "err_stt": "Error during analysis:\n{err}",
+        "play_title": "Playback",
+        "err_play": "Cannot play the recording:\n{err}",
+        "default_device": "default device",
+        "unavailable": "unavailable ({err})",
+        "xvf_found": " — XVF3800 found (firmware {v})",
+        "xvf_config_failed": " — XVF3800 settings not applied",
+        "xvf_missing": " — XVF3800 not found",
+        "mic_info": "Microphone: {name}{xvf}",
+        "model_loading": "Loading speech recognition model “{size}”… "
+                         "(the first start downloads the model)",
+        "model_failed": "Failed to load the speech recognition model",
+        "err_model": "Cannot load the model “{size}”:\n{err}",
+        "ready": "Ready. {info}",
+        "model_title": "Model",
+        "wait_busy": "Wait until the current analysis has finished.",
+        "language_set": "Language: English (interface and speech recognition)",
+        "about_title": "About ParkinsonAide",
+        "about": "<b>ParkinsonAide</b><br>Speech practice for people "
+                 "with Parkinson's disease.<br><br>"
+                 "Speech recognition: faster-whisper (OpenAI Whisper, open source, MIT licence), "
+                 "in French, Dutch, German and English.<br>"
+                 "Recommended microphone: Seeed Studio ReSpeaker XVF3800.",
     },
 }
 
@@ -273,8 +535,7 @@ def set_language(lang: str) -> str:
     """Change la langue (interface, boîtes de dialogue Qt) et renvoie la langue effective."""
     global _lang, _qt_translator
     _lang = lang if lang in TEXTS else DEFAULT_LANGUAGE
-    locale = QLocale(QLocale.French, QLocale.France) if _lang == "fr" else QLocale(QLocale.Dutch, QLocale.Netherlands)
-    QLocale.setDefault(locale)
+    QLocale.setDefault(QLocale(*QT_LOCALES[_lang]))
     app = QApplication.instance()
     if app is not None:
         if _qt_translator is not None:
