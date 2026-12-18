@@ -4,3 +4,10 @@ __pycache__/
 build/
 dist/
 installer/ParkinsonAide.ico
+
+# Third-party files (Seeed Studio / XMOS) - keep locally, do not publish
+Docs/*.pdf
+Docs/*.msi
+Docs/xvf_host.py
+Docs/respeaker_get_doa.py
+Docs/usage_xvf_host.md

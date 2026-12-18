@@ -110,7 +110,7 @@ without needing someone else in the room.
 | `Docs/FD.md` | Functional specification (both exercises) |
 | `requirements.txt` | Python dependencies (optional NVIDIA GPU packages commented out) |
 | `ParkinsonAide.bat` | Starts the app from source |
-| `Docs/` | XVF3800 user guide, `xvf_host` usage and sample scripts, ReSpeaker Console installer |
+| `Docs/` | Local-only (git-ignored) place for the XVF3800 user guide, `xvf_host` tool and sample scripts and the ReSpeaker Console installer. These are third-party files from Seeed Studio / XMOS and are not part of this repository: download them from Seeed Studio. |
 
 ---
 
@@ -208,7 +208,7 @@ The same level bar is shown while recording in Exercise 2.
 ### 2. XVF3800 detection: `parkinsonaide/xvf3800.py`
 
 The app reads the firmware version over a USB vendor control transfer (VID `0x2886`, PID `0x001A`),
-using the same protocol as `Docs/respeaker_get_doa.py`. This is only used to confirm the ReSpeaker
+using the same protocol as Seeed Studio's `respeaker_get_doa.py` sample. This is only used to confirm the ReSpeaker
 is connected and show its version. The audio itself goes through the normal Windows audio stack.
 `libusb-package` supplies the libusb DLL on Windows, so no driver installation is needed.
 

@@ -4,7 +4,7 @@ This project is meant to be an aid for Parkinson's patients to learn how to bett
 
 We will need a computer, a microphone connected to the computer, and for the PC we must have a Rust program which does the aids. 
 
-We will be using a microphone of the type SEEED STUDIO XVF3800. It is a highly configurable microphone, and the commands can be found in the file .\usage_xvf_host.md and there also are two  sample program that show how it can be used: .\respeaker_get_doa.py and .\xvf_host.py .
+We will be using a microphone of the type SEEED STUDIO XVF3800. It is a highly configurable microphone, and the commands can be found in the file .\usage_xvf_host.md and there also are two  sample program (third-party files from Seeed Studio, not included in this repository) that show how it can be used: .\respeaker_get_doa.py and .\xvf_host.py .
 
 ###  The program
 
@@ -206,7 +206,7 @@ The button is disabled when last sentence of the text file is in Phrase1. If the
 
 ### General
 
-Information about the configuration Seeed studio ReSpeaker XVF3800 microphone can be found here:
+Information about the configuration Seeed studio ReSpeaker XVF3800 microphone can be found here (third-party files from Seeed Studio / XMOS, not included in this repository; download them from Seeed Studio):
 
 - .\Docs\xvf3800_user_guide_v3.2.1.pdf
 
