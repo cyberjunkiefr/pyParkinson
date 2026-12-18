@@ -273,3 +273,12 @@ model size, the language (`fr` / `nl` / `de` / `en`), the last exercise shown an
 - Short phrases give coarse scores (one missed word out of four = 75 %).
 - This is a practice aid and not a medical device. It supports a speech therapist's programme and
   does not replace it.
+
+---
+
+## Licence
+
+Copyright 2026 Roel Jaspers. Licensed under the [Apache License, Version 2.0](LICENSE); see also
+[NOTICE](NOTICE). Third-party libraries keep their own licences (for example PySide6 is LGPL-3.0 and
+faster-whisper is MIT). The Seeed Studio / XMOS documents and tools mentioned above are not part of
+this repository and are not covered by this licence.
