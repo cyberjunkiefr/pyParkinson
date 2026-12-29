@@ -27,6 +27,14 @@ TEXTS: dict[str, dict[str, str]] = {
     "fr": {
         # Exercices
         "exercise": "EXERCICE {n}",
+        # Écran Donation
+        "donation_title": "Soutenez ParkinsonAide",
+        "donation": (
+            "ParkinsonAide est une application gratuite et open source. Si vous l'utilisez et souhaitez faire un don, je vous dis un grand MERCI : cela m'aide à la faire vivre.<br>"
+            "Je vous enverrai un fichier, Donation.Done, à placer dans le dossier « Documents\\ParkinsonAide » de votre ordinateur. Au redémarrage, quatre nouvelles commandes apparaîtront dans le menu « Fichier » pour gérer plus facilement le fichier contenant le texte à lire, et cette première page de demande de don ne s'affichera plus.<br><br>"
+            "Le don est facultatif : choisissez un exercice ci-dessus pour continuer."
+        ),
+        "donation_donate": "Faire\nun don",
         "ex1_part": "Partie {p}",
         "ex1_start": "Démarrer",
         "ex1_stop": "Arrêter",
@@ -36,7 +44,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ex1_tips": (
             "<b style='font-size:15pt'>Exercice 1 : le son « A »</b><br><br>"
             "Choisissez une partie, puis cliquez sur « Démarrer ». Pendant le compte à rebours "
-            "(chiffres gris), inspirez bien. Quand l'icône apparaît, dites « A » fort et tenez-le.<br><br>"
+            "(chiffres rouges), inspirez bien. Quand l'icône apparaît, dites « A » fort et tenez-le.<br><br>"
             "• Partie 1 : tenez le « A » au même ton.<br>"
             "• Partie 2 : tenez le « A », puis montez le ton quand la flèche vers le haut apparaît.<br>"
             "• Partie 3 : tenez le « A », puis descendez le ton quand la flèche vers le bas apparaît.<br><br>"
@@ -71,6 +79,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "audio_range_error": "Le maximum doit être plus grand que le minimum.",
         "menu_language": "&Langue / Taal / Sprache / Language",
         "menu_help": "&Aide",
+        "act_guide": "&Guide d'utilisation",
+        "guide_title": "Guide d'utilisation",
+        "err_guide": "Impossible d'ouvrir le guide d'utilisation :\n{err}",
+        "act_manual": "&Manuel",
+        "manual_title": "Manuel",
+        "err_manual": "Impossible d'ouvrir le manuel :\n{err}",
         "act_about": "À &propos",
         "mic_auto": "Automatique (ReSpeaker XVF3800 si présent)",
         "model_tiny": "Très rapide (tiny)",
@@ -80,15 +94,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_large-v3": "Très précis (large-v3)",
         # Conseils
         "tips": (
-            "<b style='font-size:15pt'>Conseils pour l'exercice</b><br><br>"
+            "Exercice selon la méthode « LSVT LOUD », conçue pour la maladie de Parkinson.<br><br>"
+            "<b>Conseils pour l'exercice</b><br>"
             "• Inspirez bien avant chaque phrase.<br>"
-            "• Parlez plus fort que d'habitude : ce qui vous semble « trop fort » "
-            "est souvent juste le bon volume.<br>"
-            "• Faites-le tous les jours, 10 à 15 minutes, debout ou bien assis droit.<br>"
-            "• Un orthophoniste peut proposer un programme adapté (par exemple la méthode "
-            "LSVT LOUD, conçue pour la maladie de Parkinson).<br><br>"
-            "<span style='font-size:11pt'>Clavier : ← enregistrer (maintenir) · → écouter · "
-            "↓ phrase précédente · ↑ phrase suivante</span>"
+            "• Parlez plus fort que d'habitude : ce qui vous semble « trop fort » est souvent juste le bon volume.<br>"
+            "• Faites-le tous les jours, 10 à 15 minutes, debout ou bien assis droit."
         ),
         # Dialogue de modification
         "edit_title": "Modifier les phrases",
@@ -157,6 +167,14 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "nl": {
         "exercise": "OEFENING {n}",
+        # Écran Donation
+        "donation_title": "Steun ParkinsonAide",
+        "donation": (
+            "ParkinsonAide is een gratis opensource-app. Als u de app gebruikt en een donatie wilt doen, zeg ik u: heel hartelijk DANK! Zo kan ik de app in stand houden.<br>"
+            "Ik stuur u een bestand, Donation.Done, dat u in de map „Documenten\\ParkinsonAide” op uw computer plaatst. Als u de app opnieuw start, komen er vier nieuwe opdrachten in het menu „Bestand” waarmee u het bestand met de voor te lezen tekst makkelijker beheert, en verschijnt deze eerste pagina met het donatieverzoek niet meer.<br><br>"
+            "Doneren is niet verplicht: kies hierboven een oefening om verder te gaan."
+        ),
+        "donation_donate": "Doe een\ndonatie",
         "ex1_part": "Deel {p}",
         "ex1_start": "Start",
         "ex1_stop": "Stop",
@@ -165,7 +183,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ex1_level": "Niveau",
         "ex1_tips": (
             "<b style='font-size:15pt'>Oefening 1: de klank „A”</b><br><br>"
-            "Kies een deel en klik op „Start”. Adem goed in tijdens het aftellen (grijze cijfers). "
+            "Kies een deel en klik op „Start”. Adem goed in tijdens het aftellen (rode cijfers). "
             "Zodra het pictogram verschijnt, zegt u luid „A” en houdt u die vast.<br><br>"
             "• Deel 1: houd de „A” vast op dezelfde toon.<br>"
             "• Deel 2: houd de „A” vast en ga omhoog in toon zodra de pijl omhoog verschijnt.<br>"
@@ -199,6 +217,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "audio_range_error": "Het maximum moet groter zijn dan het minimum.",
         "menu_language": "&Langue / Taal / Sprache / Language",
         "menu_help": "&Help",
+        "act_guide": "&Gebruikershandleiding",
+        "guide_title": "Gebruikershandleiding",
+        "err_guide": "Kan de gebruikershandleiding niet openen:\n{err}",
+        "act_manual": "&Handleiding",
+        "manual_title": "Handleiding",
+        "err_manual": "Kan de handleiding niet openen:\n{err}",
         "act_about": "&Over",
         "mic_auto": "Automatisch (ReSpeaker XVF3800 indien aanwezig)",
         "model_tiny": "Zeer snel (tiny)",
@@ -207,15 +231,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Nauwkeurig (medium)",
         "model_large-v3": "Zeer nauwkeurig (large-v3)",
         "tips": (
-            "<b style='font-size:15pt'>Tips voor de oefening</b><br><br>"
+            "Oefening volgens de „LSVT LOUD”-methode, ontwikkeld voor de ziekte van Parkinson.<br><br>"
+            "<b>Tips voor de oefening</b><br>"
             "• Adem goed in voor elke zin.<br>"
-            "• Spreek luider dan gewoonlijk: wat u „te luid” vindt, "
-            "is vaak precies het juiste volume.<br>"
-            "• Oefen elke dag 10 tot 15 minuten, staand of rechtop zittend.<br>"
-            "• Een logopedist kan een aangepast programma voorstellen (bijvoorbeeld de "
-            "LSVT LOUD-methode, ontwikkeld voor de ziekte van Parkinson).<br><br>"
-            "<span style='font-size:11pt'>Toetsenbord: ← opnemen (ingedrukt houden) · → beluisteren · "
-            "↓ vorige zin · ↑ volgende zin</span>"
+            "• Spreek luider dan gewoonlijk: wat u „te luid” vindt, is vaak precies het juiste volume.<br>"
+            "• Oefen elke dag 10 tot 15 minuten, staand of rechtop zittend."
         ),
         "edit_title": "Zinnen bewerken",
         "edit_new_title": "Nieuw zinnenbestand",
@@ -278,6 +298,14 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "de": {
         "exercise": "ÜBUNG {n}",
+        # Écran Donation
+        "donation_title": "Unterstützen Sie ParkinsonAide",
+        "donation": (
+            "ParkinsonAide ist eine kostenlose Open-Source-App. Wenn Sie sie nutzen und spenden möchten, sage ich: ein großes DANKESCHÖN! Das hilft mir, die App am Leben zu erhalten.<br>"
+            "Ich schicke Ihnen eine Datei, Donation.Done, die Sie im Ordner „Dokumente\\ParkinsonAide“ auf Ihrem Computer ablegen. Nach einem Neustart der App gibt es im Menü „Datei“ vier neue Befehle, mit denen Sie die Datei mit dem vorzulesenden Text einfacher verwalten, und diese erste Seite mit der Spendenbitte erscheint nicht mehr.<br><br>"
+            "Spenden ist freiwillig: Wählen Sie oben eine Übung, um fortzufahren."
+        ),
+        "donation_donate": "Jetzt\nspenden",
         "ex1_part": "Teil {p}",
         "ex1_start": "Start",
         "ex1_stop": "Stopp",
@@ -287,7 +315,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ex1_tips": (
             "<b style='font-size:15pt'>Übung 1: der Laut „A“</b><br><br>"
             "Wählen Sie einen Teil und klicken Sie auf „Start“. Atmen Sie während des Countdowns "
-            "(graue Zahlen) tief ein. Sobald das Symbol erscheint, sagen Sie laut „A“ und halten es.<br><br>"
+            "(rote Zahlen) tief ein. Sobald das Symbol erscheint, sagen Sie laut „A“ und halten es.<br><br>"
             "• Teil 1: Halten Sie das „A“ auf derselben Tonhöhe.<br>"
             "• Teil 2: Halten Sie das „A“ und gehen Sie mit der Stimme nach oben, sobald der Pfeil nach oben erscheint.<br>"
             "• Teil 3: Halten Sie das „A“ und gehen Sie mit der Stimme nach unten, sobald der Pfeil nach unten erscheint.<br><br>"
@@ -320,6 +348,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "audio_range_error": "Das Maximum muss größer als das Minimum sein.",
         "menu_language": "&Langue / Taal / Sprache / Language",
         "menu_help": "&Hilfe",
+        "act_guide": "&Benutzerhandbuch",
+        "guide_title": "Benutzerhandbuch",
+        "err_guide": "Das Benutzerhandbuch kann nicht geöffnet werden:\n{err}",
+        "act_manual": "&Handbuch",
+        "manual_title": "Handbuch",
+        "err_manual": "Das Handbuch kann nicht geöffnet werden:\n{err}",
         "act_about": "Ü&ber",
         "mic_auto": "Automatisch (ReSpeaker XVF3800, falls vorhanden)",
         "model_tiny": "Sehr schnell (tiny)",
@@ -328,15 +362,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Genau (medium)",
         "model_large-v3": "Sehr genau (large-v3)",
         "tips": (
-            "<b style='font-size:15pt'>Tipps für die Übung</b><br><br>"
+            "Übung nach der „LSVT LOUD“-Methode, die für Parkinson entwickelt wurde.<br><br>"
+            "<b>Tipps für die Übung</b><br>"
             "• Atmen Sie vor jedem Satz tief ein.<br>"
-            "• Sprechen Sie lauter als gewohnt: Was Ihnen „zu laut“ vorkommt, "
-            "ist oft genau die richtige Lautstärke.<br>"
-            "• Üben Sie jeden Tag 10 bis 15 Minuten, im Stehen oder aufrecht sitzend.<br>"
-            "• Eine Logopädin oder ein Logopäde kann ein passendes Programm vorschlagen (zum Beispiel "
-            "die LSVT-LOUD-Methode, die für Parkinson entwickelt wurde).<br><br>"
-            "<span style='font-size:11pt'>Tastatur: ← aufnehmen (gedrückt halten) · → anhören · "
-            "↓ vorheriger Satz · ↑ nächster Satz</span>"
+            "• Sprechen Sie lauter als gewohnt: Was Ihnen „zu laut“ vorkommt, ist oft genau die richtige Lautstärke.<br>"
+            "• Üben Sie jeden Tag 10 bis 15 Minuten, im Stehen oder aufrecht sitzend."
         ),
         "edit_title": "Sätze bearbeiten",
         "edit_new_title": "Neue Satzdatei",
@@ -399,6 +429,14 @@ TEXTS: dict[str, dict[str, str]] = {
     },
     "en": {
         "exercise": "EXERCISE {n}",
+        # Écran Donation
+        "donation_title": "Support ParkinsonAide",
+        "donation": (
+            "ParkinsonAide is a free, open-source app. If you've used it and would like to make a donation, I'd like to say: a big THANK YOU! It helps me keep the app running.<br>"
+            "I'll send you a file, Donation.Done, which you'll need to place in the “Documents\\ParkinsonAide” folder on your computer. When you restart the app, it will add four new commands to the “File” menu, which will make it easier to manage the file containing the text to be read, and this first page with the donation request will no longer appear.<br><br>"
+            "Donations are optional: choose an exercise from the list above to continue."
+        ),
+        "donation_donate": "Make a\ndonation",
         "ex1_part": "Part {p}",
         "ex1_start": "Start",
         "ex1_stop": "Stop",
@@ -408,7 +446,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "ex1_tips": (
             "<b style='font-size:15pt'>Exercise 1: the sound “A”</b><br><br>"
             "Choose a part, then click “Start”. Breathe in well during the countdown "
-            "(grey numbers). When the icon appears, say “A” loudly and hold it.<br><br>"
+            "(red numbers). When the icon appears, say “A” loudly and hold it.<br><br>"
             "• Part 1: hold the “A” on the same pitch.<br>"
             "• Part 2: hold the “A”, then raise the pitch when the up arrow appears.<br>"
             "• Part 3: hold the “A”, then lower the pitch when the down arrow appears.<br><br>"
@@ -441,6 +479,12 @@ TEXTS: dict[str, dict[str, str]] = {
         "audio_range_error": "The maximum must be greater than the minimum.",
         "menu_language": "&Langue / Taal / Sprache / Language",
         "menu_help": "&Help",
+        "act_guide": "&User guide",
+        "guide_title": "User guide",
+        "err_guide": "Cannot open the user guide:\n{err}",
+        "act_manual": "&Manual",
+        "manual_title": "Manual",
+        "err_manual": "Cannot open the manual:\n{err}",
         "act_about": "&About",
         "mic_auto": "Automatic (ReSpeaker XVF3800 if present)",
         "model_tiny": "Very fast (tiny)",
@@ -449,15 +493,11 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Accurate (medium)",
         "model_large-v3": "Very accurate (large-v3)",
         "tips": (
-            "<b style='font-size:15pt'>Tips for the exercise</b><br><br>"
+            "Exercise for the “LSVT LOUD” method, designed for Parkinson's disease.<br><br>"
+            "<b>Tips for the exercise</b><br>"
             "• Take a good breath before each sentence.<br>"
-            "• Speak louder than usual: what feels “too loud” "
-            "is often just the right volume.<br>"
-            "• Practise every day for 10 to 15 minutes, standing or sitting up straight.<br>"
-            "• A speech therapist can suggest a suitable programme (for example the "
-            "LSVT LOUD method, designed for Parkinson's disease).<br><br>"
-            "<span style='font-size:11pt'>Keyboard: ← record (hold) · → listen · "
-            "↓ previous sentence · ↑ next sentence</span>"
+            "• Speak louder than usual: what feels “too loud” is often just the right volume.<br>"
+            "• Practise every day for 10 to 15 minutes, standing or sitting up straight."
         ),
         "edit_title": "Edit sentences",
         "edit_new_title": "New sentence file",

@@ -52,7 +52,6 @@ QPushButton#startBtn:hover { background: #10c7a6; }
 QPushButton#startBtn:pressed { background: #009b80; }
 QPushButton#startBtn[running="true"] { background: #e05050; }
 QLabel#caption { color: #666; font-size: 11pt; }
-QLabel#exTips { color: white; font-weight: bold; }
 QFrame#box[level="loud"] { background: #3cc35a; }
 QFrame#box[level="quiet"] { background: #ffa500; }
 QLabel#levelCaption { color: #111; font-size: 11pt; font-weight: bold; }
@@ -184,14 +183,19 @@ class Exercise1Widget(QWidget):
         row.addStretch(1)
         root.addLayout(row)
 
+        # Field_Txt1 : cadre « tipsBox » (style défini dans gui.py, comme dans l'exercice 2)
+        tips_box = QFrame()
+        tips_box.setObjectName("tipsBox")
+        tips_lay = QVBoxLayout(tips_box)
+        tips_lay.setContentsMargins(30, 22, 30, 22)
         self.tips_label = QLabel()
-        self.tips_label.setObjectName("exTips")
         self.tips_label.setWordWrap(True)
         self.tips_label.setTextFormat(Qt.RichText)
         f = self.tips_label.font()
         f.setPointSize(13)
         self.tips_label.setFont(f)
-        root.addWidget(self.tips_label)
+        tips_lay.addWidget(self.tips_label)
+        root.addWidget(tips_box)
         root.addStretch(1)
 
     @staticmethod

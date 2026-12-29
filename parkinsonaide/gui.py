@@ -3,19 +3,22 @@
 from __future__ import annotations
 
 import html
+import re
 import shutil
 import sys
 import threading
 from dataclasses import dataclass
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QAction, QActionGroup, QIcon, QKeySequence
+from PySide6.QtCore import QEvent, QObject, QSize, QStandardPaths, Qt, QTimer, QUrl, Signal
+from PySide6.QtGui import (
+    QAction, QActionGroup, QDesktopServices, QIcon, QImage, QKeySequence, QPixmap,
+)
 from PySide6.QtWidgets import (
     QButtonGroup, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout, QFrame, QGridLayout,
     QHBoxLayout, QLabel,
     QMainWindow, QMenu, QMessageBox, QPlainTextEdit, QPushButton, QSizePolicy, QStackedWidget,
-    QVBoxLayout, QWidget,
+    QTextBrowser, QVBoxLayout, QWidget,
 )
 
 from . import audio, i18n, xvf3800
@@ -29,6 +32,11 @@ from .stt import SpeechToText
 
 ROOT = Path(__file__).resolve().parent.parent
 ICONS = ROOT / "icons"
+CONTACT_EMAIL = "info@jaspersengineering.fr"
+PROJECT_URL = "https://github.com/cyberjunkiefr/pyParkinson"
+DONATION_URL = "https://ko-fi.com/s/7222b36c71"   # ouverte par « Faire un don »
+DONATION_FILE = "Donation.Done"
+DONATION_PICTURE = ROOT / "pictures" / "Designer.jpeg"
 FROZEN = getattr(sys, "frozen", False)
 
 
@@ -40,6 +48,14 @@ def phrases_dir() -> Path:
     d = Path.home() / "Documents" / "ParkinsonAide"
     d.mkdir(parents=True, exist_ok=True)
     return d
+
+
+def donation_file_found() -> bool:
+    """Donation.Done, envoyé après un don : dans Documents\\ParkinsonAide ou directement dans Documents.
+    Documents peut être redirigé (OneDrive), d'où les deux emplacements possibles."""
+    docs = {Path.home() / "Documents",
+            Path(QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation))}
+    return any((d / sub / DONATION_FILE).is_file() for d in docs for sub in ("ParkinsonAide", ""))
 
 
 LAST_RECORDING = app_dir() / "derniere_prise.wav"
@@ -59,17 +75,22 @@ COLOR_PARTIAL = "#d07a00"
 COLOR_MISS = "#c62828"
 
 STYLE = """
-QMainWindow, #central { background: #a6a6a6; }
+QMainWindow, #central, QDialog#aboutDialog { background: #a6a6a6; }
+QLabel#aboutContact { color: #111; }
 QFrame#box { background: white; border: 4px solid #5b2a86; border-radius: 14px; }
 QFrame#scoreBox { background: white; border: 6px solid #1f9e3a; border-radius: 14px; }
 QFrame#box QLabel, QFrame#scoreBox QLabel { color: #111; background: transparent; border: none; }
-QLabel#tips { color: white; font-weight: bold; }
+QFrame#tipsBox { background: #e0ccfa; border: 4px solid #5b2a86; border-radius: 14px; }
+QFrame#tipsBox QLabel { color: #111; background: transparent; border: none; }
 QPushButton#iconBtn { border: none; background: transparent; border-radius: 10px; padding: 2px; }
 QPushButton#iconBtn:hover { background: #eee6f5; }
 QPushButton#iconBtn:pressed { background: #d9c8ea; }
 QPushButton#iconBtn:disabled { background: transparent; }
 QPushButton#recordBtn { border: none; background: transparent; border-radius: 10px; padding: 2px; }
 QPushButton#recordBtn[recording="true"] { background: #ffd0d0; }
+QPushButton#donateBtn { background: #ffcc66; color: black; border: 6px solid #6b4a08; border-radius: 14px;
+    padding: 8px 24px; font-size: 18pt; font-weight: bold; }
+QPushButton#donateBtn:hover { background: #ffd98c; }
 QPushButton#exBtn { border: none; background: transparent; color: #111; border-radius: 8px;
     padding: 4px 28px; font-size: 26pt; font-weight: bold; }
 QPushButton#exBtn:hover { background: #b8b8b8; }
@@ -177,11 +198,139 @@ class AudioDialog(QDialog):
         super().accept()
 
 
+class AboutDialog(QDialog):
+    """Aide → À propos : logo, contact et Field_TxtAbout (voir pictures/GUIabout.jpg)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setObjectName("aboutDialog")
+        self.setWindowTitle(tr("about_title"))
+        self.setStyleSheet(STYLE)
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(20, 20, 20, 20)
+        lay.setSpacing(20)
+
+        top = QHBoxLayout()
+        top.setSpacing(22)
+        logo = QLabel()
+        logo.setPixmap(QPixmap(str(ICONS / "logo.png")))
+        top.addWidget(logo, 0, Qt.AlignTop)
+        contact = make_label(12)
+        contact.setObjectName("aboutContact")
+        contact.setAlignment(Qt.AlignLeft | Qt.AlignTop)
+        contact.setText(
+            f"<a style='color:#111; text-decoration:none; font-size:15pt; font-weight:bold' "
+            f"href='mailto:{CONTACT_EMAIL}'>{CONTACT_EMAIL}</a><br>"
+            f"<a style='color:#111; text-decoration:none' href='{PROJECT_URL}'>{PROJECT_URL}</a>")
+        contact.setOpenExternalLinks(True)
+        top.addWidget(contact, 1)
+        lay.addLayout(top)
+
+        frame, box = make_box("tipsBox")
+        text = make_label(11)
+        text.setText(f"{tr('about_title')}<br><br>{tr('about')}")
+        box.addWidget(text)
+        lay.addWidget(frame)
+
+        buttons = QDialogButtonBox(QDialogButtonBox.Ok)
+        buttons.button(QDialogButtonBox.Ok).setText(tr("ok"))
+        buttons.accepted.connect(self.accept)
+        lay.addWidget(buttons)
+        self.setFixedWidth(600)
+
+
+class GuideDialog(QDialog):
+    """Document Markdown dans la langue courante (fenêtre non modale) :
+    Aide → Guide d'utilisation (guide/GUIDE_XX.md) ou Aide → Manuel (README_XX.md)."""
+
+    def __init__(self, prefix: str, title_key: str, error_key: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.prefix = prefix          # chemin sans « _XX.md », relatif à ROOT
+        self.title_key = title_key
+        self.error_key = error_key
+        self.resize(1000, 750)
+        self.browser = QTextBrowser()
+        self.browser.setOpenLinks(False)
+        self.browser.anchorClicked.connect(self._open_link)
+        font = self.browser.font()
+        font.setPointSize(12)
+        self.browser.setFont(font)
+        lay = QVBoxLayout(self)
+        lay.addWidget(self.browser)
+
+    def load(self, lang: str) -> None:
+        """Charge le document ; OSError si le fichier est introuvable."""
+        text = (ROOT / f"{self.prefix}_{lang.upper()}.md").read_text(encoding="utf-8")
+        self.setWindowTitle(tr(self.title_key))
+        self.browser.setMarkdown(text)
+
+    def _open_link(self, url: QUrl) -> None:
+        if url.scheme():
+            QDesktopServices.openUrl(url)
+        elif url.path():      # LICENSE, NOTICE… : fichiers du dépôt
+            QDesktopServices.openUrl(QUrl(f"{PROJECT_URL}/blob/main/{url.path()}"))
+        else:
+            self._scroll_to(url.fragment(QUrl.FullyDecoded))
+
+    def _scroll_to(self, anchor: str) -> None:
+        """Qt ne crée pas d'ancres pour les titres Markdown : retrouver le titre comme GitHub."""
+        block = self.browser.document().begin()
+        while block.isValid():
+            slug = re.sub(r"[^\w\- ]", "", block.text().lower()).replace(" ", "-")
+            if block.blockFormat().headingLevel() and slug == anchor:
+                top = self.browser.document().documentLayout().blockBoundingRect(block).top()
+                self.browser.verticalScrollBar().setValue(int(top))
+                return
+            block = block.next()
+
+
+class DonationWidget(QWidget):
+    """Écran Donation (ActiveExercise = 0), affiché au démarrage tant que Donation_Done est faux
+    (voir Docs/FD.md et pictures/GUI0.jpg)."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(20)
+        picture = QLabel()
+        picture.setAlignment(Qt.AlignCenter)
+        picture.setPixmap(QPixmap(str(DONATION_PICTURE)).scaledToHeight(420, Qt.SmoothTransformation))
+        outer.addWidget(picture)
+
+        # Field_Txt0
+        frame = QFrame()
+        frame.setObjectName("tipsBox")
+        lay = QVBoxLayout(frame)
+        lay.setContentsMargins(28, 16, 28, 16)
+        lay.setSpacing(14)
+        self.title = make_label(26)
+        self.title.setAlignment(Qt.AlignCenter)
+        lay.addWidget(self.title)
+        self.text = make_label(12)
+        lay.addWidget(self.text)
+        self.btn_donate = QPushButton()
+        self.btn_donate.setObjectName("donateBtn")
+        self.btn_donate.setCursor(Qt.PointingHandCursor)
+        self.btn_donate.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(DONATION_URL)))
+        lay.addWidget(self.btn_donate, 0, Qt.AlignLeft)
+        outer.addWidget(frame)
+        outer.addStretch(1)
+
+    def retranslate(self) -> None:
+        self.title.setText(f"<b>{tr('donation_title')}</b>")
+        self.text.setText(tr("donation"))
+        self.btn_donate.setText(tr("donation_donate"))
+
+
 class MainWindow(QMainWindow):
     def __init__(self) -> None:
         super().__init__()
         self.settings = Settings.load()
         self.settings.language = i18n.set_language(self.settings.language)
+        if not self.settings.donation_done and donation_file_found():
+            self.settings.donation_done = True
+            self.settings.save()
         self.file = PhraseFile()
         self.top = 0                                   # index de la phrase affichée dans Phrase1
         self.results: dict[int, PhraseResult] = {}     # mémoire des résultats par phrase
@@ -195,6 +344,8 @@ class MainWindow(QMainWindow):
         self.status_text = ""
         self.mic_info = ""
         self.key_recording = False  # enregistrement démarré avec la touche ←
+        self.guide = GuideDialog("guide/GUIDE", "guide_title", "err_guide", self)
+        self.manual = GuideDialog("README", "manual_title", "err_manual", self)
 
         self.setWindowTitle("ParkinsonAide")
         self.setStyleSheet(STYLE)
@@ -262,14 +413,10 @@ class MainWindow(QMainWindow):
                 root.addWidget(self._build_speech_box())
 
         bottom = QHBoxLayout()
-        self.tips_label = QLabel()
-        self.tips_label.setObjectName("tips")
-        self.tips_label.setWordWrap(True)
-        self.tips_label.setTextFormat(Qt.RichText)
-        f = self.tips_label.font()
-        f.setPointSize(13)
-        self.tips_label.setFont(f)
-        bottom.addWidget(self.tips_label, 3)
+        tips_frame, tips_lay = make_box("tipsBox")
+        self.tips_label = make_label(12)
+        tips_lay.addWidget(self.tips_label)
+        bottom.addWidget(tips_frame, 3)
 
         score_frame, score_lay = make_box("scoreBox")
         score_frame.setFixedWidth(300)
@@ -285,10 +432,20 @@ class MainWindow(QMainWindow):
 
         self.statusBar().setStyleSheet("background: #8f8f8f; color: white;")
         self.exercise_group.idClicked.connect(self._on_exercise_clicked)
-        self._show_exercise(self.settings.exercise)
+        self.donation = DonationWidget()
+        self.pages.addWidget(self.donation)
+        if self.settings.donation_done:
+            self._show_exercise(1)
+        else:
+            # ActiveExercise = 0 : aucun exercice choisi.
+            self.pages.setCurrentWidget(self.donation)
 
     def _exercise(self) -> int:
-        return 1 if self.pages.currentWidget() is self.exercise1 else 2
+        """ActiveExercise : 0 = écran Donation, 1 ou 2 = exercice affiché."""
+        page = self.pages.currentWidget()
+        if page is self.donation:
+            return 0
+        return 1 if page is self.exercise1 else 2
 
     def _on_exercise_clicked(self, ex: int) -> None:
         if self.busy and ex != 2:
@@ -305,14 +462,15 @@ class MainWindow(QMainWindow):
         self.exercise_buttons[ex].setChecked(True)
         self.pages.setCurrentIndex(ex - 1)
         self.setFocus()   # les touches fléchées de l'exercice 2 vont à la fenêtre
-        if self.settings.exercise != ex:
-            self.settings.exercise = ex
-            self.settings.save()
 
-    def _icon_button(self, icon: str, name: str = "iconBtn") -> QPushButton:
+    def _icon_button(self, icon: str, name: str = "iconBtn", flip: bool = False) -> QPushButton:
         b = QPushButton()
         b.setObjectName(name)
-        b.setIcon(QIcon(str(ICONS / icon)))
+        if flip:
+            # Icône retournée verticalement (la flèche « haut » est la flèche « bas » inversée).
+            b.setIcon(QIcon(QPixmap.fromImage(QImage(str(ICONS / icon)).mirrored(False, True))))
+        else:
+            b.setIcon(QIcon(str(ICONS / icon)))
         b.setIconSize(QSize(58, 58))
         b.setFixedSize(68, 68)
         b.setCursor(Qt.PointingHandCursor)
@@ -328,7 +486,7 @@ class MainWindow(QMainWindow):
         self.btn_record = self._icon_button("record.png", "recordBtn")
         self.btn_play = self._icon_button("play-button.png")
         self.btn_down = self._icon_button("down-arrow.png")
-        self.btn_up = self._icon_button("up-arrow.png")
+        self.btn_up = self._icon_button("down-arrow.png", flip=True)
 
         # À droite : Field_Level + Slider_Audio au-dessus des boutons, la barre aussi large que les boutons
         right = QGridLayout()
@@ -373,7 +531,7 @@ class MainWindow(QMainWindow):
         for menu in self.menuBar().findChildren(QMenu, options=Qt.FindDirectChildrenOnly):
             menu.deleteLater()
         m_file = self.menuBar().addMenu(tr("menu_file"))
-        for key_text, slot, key in (
+        entries = [
             ("act_new", self._file_new, QKeySequence.New),
             ("act_open", self._file_open, QKeySequence.Open),
             ("act_save", self._file_save, QKeySequence.Save),
@@ -382,7 +540,11 @@ class MainWindow(QMainWindow):
             ("act_edit", self._file_edit, QKeySequence("Ctrl+M")),
             (None, None, None),
             ("act_quit", self.close, QKeySequence.Quit),
-        ):
+        ]
+        if not self.settings.donation_done:
+            # Sans don : ni Nouveau, ni Enregistrer (sous), ni Modifier (raccourcis compris).
+            entries = [entries[1], entries[-2], entries[-1]]
+        for key_text, slot, key in entries:
             if key_text is None:
                 m_file.addSeparator()
                 continue
@@ -420,6 +582,12 @@ class MainWindow(QMainWindow):
             lang_menu.addAction(act)
 
         m_help = self.menuBar().addMenu(tr("menu_help"))
+        guide = QAction(tr("act_guide"), self)
+        guide.triggered.connect(lambda: self._show_document(self.guide))
+        m_help.addAction(guide)
+        manual = QAction(tr("act_manual"), self)
+        manual.triggered.connect(lambda: self._show_document(self.manual))
+        m_help.addAction(manual)
         about = QAction(tr("act_about"), self)
         about.triggered.connect(self._about)
         m_help.addAction(about)
@@ -464,6 +632,10 @@ class MainWindow(QMainWindow):
         for ex, b in self.exercise_buttons.items():
             b.setText(tr("exercise", n=ex))
         self.exercise1.retranslate()
+        self.donation.retranslate()
+        for dlg in (self.guide, self.manual):
+            if dlg.isVisible():
+                self._show_document(dlg)
 
     # ------------------------------------------------------------------ clavier
     def _key_button(self, key: int) -> QPushButton | None:
@@ -885,5 +1057,15 @@ class MainWindow(QMainWindow):
         self.stt = SpeechToText(size, self.settings.language)
         self._load_model_async()
 
+    def _show_document(self, dlg: GuideDialog) -> None:
+        try:
+            dlg.load(self.settings.language)
+        except OSError as e:
+            QMessageBox.warning(self, tr(dlg.title_key), tr(dlg.error_key, err=e))
+            return
+        dlg.show()
+        dlg.raise_()
+        dlg.activateWindow()
+
     def _about(self) -> None:
-        QMessageBox.about(self, tr("about_title"), tr("about"))
+        AboutDialog(self).exec()

@@ -35,8 +35,9 @@ class Settings:
     input_device: str = ""
     # Langue de l'interface et de la reconnaissance vocale : "fr", "nl", "de" ou "en"
     language: str = "fr"
-    # Dernier exercice affiché : 1 ou 2
-    exercise: int = 2
+    # Donation_Done : mis à vrai quand le fichier Donation.Done est trouvé ; tant qu'il est faux,
+    # l'écran Donation s'affiche au démarrage et le menu Fichier est réduit
+    donation_done: bool = False
     # Réglages → Audio
     audio_threshold: float = AUDIO_THRESHOLD
     audio_min: float = AUDIO_MIN

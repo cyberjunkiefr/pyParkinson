@@ -1,3 +1,3 @@
 """ParkinsonAide — aide à l'entraînement de la parole."""
 
-__version__ = "1.1.501"
+__version__ = "1.1.602"
