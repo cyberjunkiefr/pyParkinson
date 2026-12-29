@@ -1,12 +1,14 @@
+
+
 ### ParkinsonAide
 
 This project is meant to be an aid for Parkinson's patients to learn how to better speak. 
 
-We will need a computer, a microphone connected to the computer, and for the PC we must have a Rust program which does the aids. 
+We will need a computer, a microphone connected to the computer, and for the PC we must have Python program which does the aids. 
 
 We will be using a microphone of the type SEEED STUDIO XVF3800. It is a highly configurable microphone, and the commands can be found in the file .\usage_xvf_host.md and there also are two  sample program (third-party files from Seeed Studio, not included in this repository) that show how it can be used: .\respeaker_get_doa.py and .\xvf_host.py .
 
-###  The program
+##### The program
 
 The program ,  must  be a Python app.
 
@@ -15,25 +17,35 @@ At the start of the program it must check if a rXVF3800is connected and if so th
 - PP_AGCONOFF			0	
 - AUDIO_MGR_MIC_GAIN         Audio_Gain is a float that can set in  the  menu->Settings->Audio and is saved (initial value = 100.00)
 
-he program has two exercises
+##### Donation
 
-##### Exercise 1
+After startup the program will try to find a bit, Donation_Done=true, in the settings. if  the bit is found then ActiveExercise=1 else it will try to find a file, Documents\ParkinsonAide\Donation.Done if the file is found then  ActiveExercise=1; Donation_Done=true else the program will set the ActiveExercise int16= 0 and the menu File->New , File->Save, File->'Save as' and File->'New sentences' will be invisible. If  ActiveExercise = 0  then the following GUI will show.
 
-Excercise  1 consist off three parts
+![GUI0](D:\_WorkData\Projects\XVF3800\pyParkinson\pictures\GUI0.jpg)
+
+a click on the  "Make a donation"  button will open the url = https://ko-fi.com/s/7222b36c71
+
+
+
+The program has two exercises
+
+##### Exercise 1 (ActiveExercise = 1) 
+
+Exercise  1 consist off three parts
 
 ###### Part 1
 
-The patient says loadly "A" and holds the "A" for 12 seconds
+The patient says loudly "A" and holds the "A" for 12 seconds
 
 ###### Part 2
 
-the patient says loadly "A" and holds the "A" for 2 seconds then moves the tone up and holds the "A" an other  5 seconds.
+the patient says loudly "A" and holds the "A" for 2 seconds then moves the tone up and holds the "A" an other  5 seconds.
 
 ###### Part 3
 
-the patient says loadly "A" and holds the "A" for 2 seconds then moves the tone down and holds the "A" an other  5 seconds.
+The patient says loudly  "A" and holds the "A" for 2 seconds then moves the tone down and holds the "A" an other  5 seconds.
 
-The GUI for Exercise1 can be  reached  by clicking on the Radio_Button_Exercise (EXERCISE1)
+The GUI for Exercise1 can be  reached  by clicking on the Radio_Button_Exercise (EXERCISE1) ActiveExercise=1
 
 The GUI must look like this;
 
@@ -41,7 +53,7 @@ The GUI must look like this;
 
 functioning: 
 
-with the Radio_Button_Part chose Part 1 then click the Start_Button _Part.
+With the Radio_Button_Part chose Part 1 then click the Start_Button _Part.
 
 ```
 Part = 1 
@@ -133,7 +145,7 @@ Slider_Audio is an horizontal slider with minimum=Audio_Min and maximum=Audio_Ma
 
 ```
 Field_Level=Audio_Level
-Slider_Audio.Vakue=Audio_Level
+Slider_Audio.Value=Audio_Level
 Slider_Audio.color=white
 If Audio_Level > Audio_Treshold :
     Slider_Audio.color=green
@@ -141,7 +153,7 @@ else:
     Slider_Audio.color=orange
 ```
 
-Exercise 2
+Exercise 2 (ActiveExercise = 2) 
 
 The app uses a text file containing a certain number of phrases in French, Dutch, German or English
 
@@ -160,7 +172,7 @@ The field  Speech contains 4 buttons:
 - Record button (.\icons\record.png)
 - Play button (.\icons\play-button.png)
 - Down  button (.\\icons\down-arrow.png)
-- Up button (.\icons\up-arrow.png)
+- Up button (.\icons\down-arrow.png, flipped vertically)
 
 ##### The Record button
 
@@ -221,4 +233,6 @@ Information about the configuration Seeed studio ReSpeaker XVF3800 microphone ca
   When moving the sentences with the up and down buttons, the result of the speech-to-text will also move and text and the score will be remembered- This memory will reset at startup or loading of a new text file.   .
 
   
+
+
 

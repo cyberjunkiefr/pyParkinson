@@ -11,11 +11,16 @@ root = here.parent.parent      # racine du projet
 
 datas = [
     (str(root / "icons"), "icons"),
+    (str(root / "pictures" / "Designer.jpeg"), "pictures"),      # écran Donation
     (str(root / "phrases" / "phrases_exemple.txt"), "phrases"),
     (str(root / "phrases" / "zinnen_voorbeeld.txt"), "phrases"),
     (str(root / "phrases" / "beispielsaetze.txt"), "phrases"),
     (str(root / "phrases" / "example_phrases.txt"), "phrases"),
 ]
+# Aide → Guide d'utilisation
+datas += [(str(root / "guide" / f"GUIDE_{lang}.md"), "guide") for lang in ("FR", "NL", "DE", "EN")]
+# Aide → Manuel
+datas += [(str(root / f"README_{lang}.md"), ".") for lang in ("FR", "NL", "DE", "EN")]
 datas += collect_data_files("faster_whisper")      # modèle VAD silero (onnx)
 datas += collect_data_files("libusb_package")
 binaries = collect_dynamic_libs("ctranslate2") + collect_dynamic_libs("libusb_package")
