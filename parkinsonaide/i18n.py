@@ -164,6 +164,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Reconnaissance vocale : faster-whisper (OpenAI Whisper, open source, licence MIT), "
                  "en français, néerlandais, allemand et anglais.<br>"
                  "Microphone conseillé : Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "Les liens vers le ReSpeaker XVF3800 sont des liens affiliés : je peux toucher une commission.",
     },
     "nl": {
         "exercise": "OEFENING {n}",
@@ -295,6 +296,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Spraakherkenning: faster-whisper (OpenAI Whisper, open source, MIT-licentie), "
                  "in het Frans, Nederlands, Duits en Engels.<br>"
                  "Aanbevolen microfoon: Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "De links naar de ReSpeaker XVF3800 zijn affiliatelinks: ik kan een commissie ontvangen.",
     },
     "de": {
         "exercise": "ÜBUNG {n}",
@@ -426,6 +428,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Spracherkennung: faster-whisper (OpenAI Whisper, Open Source, MIT-Lizenz), "
                  "auf Französisch, Niederländisch, Deutsch und Englisch.<br>"
                  "Empfohlenes Mikrofon: Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "Die Links zum ReSpeaker XVF3800 sind Affiliate-Links: Ich erhalte eventuell eine Provision.",
     },
     "en": {
         "exercise": "EXERCISE {n}",
@@ -557,6 +560,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Speech recognition: faster-whisper (OpenAI Whisper, open source, MIT licence), "
                  "in French, Dutch, German and English.<br>"
                  "Recommended microphone: Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "The ReSpeaker XVF3800 links are affiliate links: I may earn a commission.",
     },
 }
 
