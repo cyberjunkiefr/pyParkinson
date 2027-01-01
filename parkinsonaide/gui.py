@@ -35,6 +35,10 @@ ICONS = ROOT / "icons"
 CONTACT_EMAIL = "info@jaspersengineering.fr"
 PROJECT_URL = "https://github.com/cyberjunkiefr/pyParkinson"
 DONATION_URL = "https://ko-fi.com/s/7222b36c71"   # ouverte par « Faire un don »
+# Page du microphone (lien affilié), attachée à chaque « ReSpeaker XVF3800 » d'À propos et du manuel.
+MIC_URL = ("https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-4-Mic-Array-With-Case-p-6490.html"
+           "?sensecap_affiliate=dtqnYzt&referring_service=link")
+MIC_NAME = re.compile(r"ReSpeaker\s+XVF3800")
 DONATION_FILE = "Donation.Done"
 DONATION_PICTURE = ROOT / "pictures" / "Designer.jpeg"
 FROZEN = getattr(sys, "frozen", False)
@@ -228,7 +232,9 @@ class AboutDialog(QDialog):
 
         frame, box = make_box("tipsBox")
         text = make_label(11)
-        text.setText(f"{tr('about_title')}<br><br>{tr('about')}")
+        about = MIC_NAME.sub(lambda m: f"<a href='{html.escape(MIC_URL)}'>{m[0]}</a>", tr("about"))
+        text.setText(f"{tr('about_title')}<br><br>{about}<br><small>{tr('affiliate_note')}</small>")
+        text.setOpenExternalLinks(True)
         box.addWidget(text)
         lay.addWidget(frame)
 
@@ -262,7 +268,10 @@ class GuideDialog(QDialog):
         """Charge le document ; OSError si le fichier est introuvable."""
         text = (ROOT / f"{self.prefix}_{lang.upper()}.md").read_text(encoding="utf-8")
         self.setWindowTitle(tr(self.title_key))
-        self.browser.setMarkdown(text)
+        linked, count = MIC_NAME.subn(lambda m: f"[{m[0]}]({MIC_URL})", text)
+        if count:       # mention du lien affilié en tête du document
+            linked = f"*{tr('affiliate_note')}*\n\n{linked}"
+        self.browser.setMarkdown(linked)
 
     def _open_link(self, url: QUrl) -> None:
         if url.scheme():

@@ -94,7 +94,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_large-v3": "Très précis (large-v3)",
         # Conseils
         "tips": (
-            "Exercice selon la méthode « LSVT LOUD », conçue pour la maladie de Parkinson.<br><br>"
+            "Exercice inspiré de l'entraînement vocal intensif, sans lien avec LSVT Global.<br><br>"
             "<b>Conseils pour l'exercice</b><br>"
             "• Inspirez bien avant chaque phrase.<br>"
             "• Parlez plus fort que d'habitude : ce qui vous semble « trop fort » est souvent juste le bon volume.<br>"
@@ -164,6 +164,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Reconnaissance vocale : faster-whisper (OpenAI Whisper, open source, licence MIT), "
                  "en français, néerlandais, allemand et anglais.<br>"
                  "Microphone conseillé : Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "Les liens vers le ReSpeaker XVF3800 sont des liens affiliés : je peux toucher une commission.",
     },
     "nl": {
         "exercise": "OEFENING {n}",
@@ -231,7 +232,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Nauwkeurig (medium)",
         "model_large-v3": "Zeer nauwkeurig (large-v3)",
         "tips": (
-            "Oefening volgens de „LSVT LOUD”-methode, ontwikkeld voor de ziekte van Parkinson.<br><br>"
+            "Oefening geïnspireerd op intensieve stemtraining, niet verbonden aan LSVT Global.<br><br>"
             "<b>Tips voor de oefening</b><br>"
             "• Adem goed in voor elke zin.<br>"
             "• Spreek luider dan gewoonlijk: wat u „te luid” vindt, is vaak precies het juiste volume.<br>"
@@ -295,6 +296,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Spraakherkenning: faster-whisper (OpenAI Whisper, open source, MIT-licentie), "
                  "in het Frans, Nederlands, Duits en Engels.<br>"
                  "Aanbevolen microfoon: Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "De links naar de ReSpeaker XVF3800 zijn affiliatelinks: ik kan een commissie ontvangen.",
     },
     "de": {
         "exercise": "ÜBUNG {n}",
@@ -362,7 +364,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Genau (medium)",
         "model_large-v3": "Sehr genau (large-v3)",
         "tips": (
-            "Übung nach der „LSVT LOUD“-Methode, die für Parkinson entwickelt wurde.<br><br>"
+            "Übung nach dem Vorbild intensiven Stimmtrainings, ohne Verbindung zu LSVT Global.<br><br>"
             "<b>Tipps für die Übung</b><br>"
             "• Atmen Sie vor jedem Satz tief ein.<br>"
             "• Sprechen Sie lauter als gewohnt: Was Ihnen „zu laut“ vorkommt, ist oft genau die richtige Lautstärke.<br>"
@@ -426,6 +428,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Spracherkennung: faster-whisper (OpenAI Whisper, Open Source, MIT-Lizenz), "
                  "auf Französisch, Niederländisch, Deutsch und Englisch.<br>"
                  "Empfohlenes Mikrofon: Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "Die Links zum ReSpeaker XVF3800 sind Affiliate-Links: Ich erhalte eventuell eine Provision.",
     },
     "en": {
         "exercise": "EXERCISE {n}",
@@ -493,7 +496,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Accurate (medium)",
         "model_large-v3": "Very accurate (large-v3)",
         "tips": (
-            "Exercise for the “LSVT LOUD” method, designed for Parkinson's disease.<br><br>"
+            "Exercise inspired by intensive voice training, not affiliated with LSVT Global.<br><br>"
             "<b>Tips for the exercise</b><br>"
             "• Take a good breath before each sentence.<br>"
             "• Speak louder than usual: what feels “too loud” is often just the right volume.<br>"
@@ -557,6 +560,7 @@ TEXTS: dict[str, dict[str, str]] = {
                  "Speech recognition: faster-whisper (OpenAI Whisper, open source, MIT licence), "
                  "in French, Dutch, German and English.<br>"
                  "Recommended microphone: Seeed Studio ReSpeaker XVF3800.",
+        "affiliate_note": "The ReSpeaker XVF3800 links are affiliate links: I may earn a commission.",
     },
 }
 
