@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ParkinsonAide</title>
+<meta name="claude:search" content="Website of ParkinsonAide, a free Windows app for practising speech at home with Parkinson's disease. Shows the two exercises, an interactive loudness picture, installation steps, questions and the download button, in French, Dutch, German and English.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="ParkinsonAide : application Windows gratuite et open source pour entraîner sa voix chez soi avec la maladie de Parkinson. En français, néerlandais, allemand et anglais.">
+<meta property="og:title" content="ParkinsonAide">
+<meta property="og:description" content="Entraînez votre voix chez vous. Application Windows gratuite pour les personnes atteintes de la maladie de Parkinson.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235b2a86'/%3E%3Cpath d='M7 19v3M13 13v9M19 8v14M25 11v11' stroke='%23e5f500' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Atkinson;src:url(fonts/atkinson-700.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1024);--ink:light-dark(#20122e,#f4edfa);--soft:light-dark(#e0ccfa,#3a2353);--line:light-dark(#5b2a86,#b98be6);--deep:#431b69;--yellow:#e5f500;--orange:#ffa51f;--green:#3fce63}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Atkinson,"Segoe UI",Verdana,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(44px,6vw,84px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1180px;margin-inline:auto}
+h1,h2,h3{line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,5.6vw,60px)}h2{font-size:clamp(29px,3.6vw,42px)}h3{font-size:22px;line-height:1.25}
+p{margin:16px 0 0;max-width:62ch}
+a{color:inherit;text-underline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+:focus-visible{outline:4px solid var(--orange);outline-offset:3px}
+
+.top{background:var(--deep);color:#fff;padding-block:14px 0;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 14px)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 26px}
+.name{font-weight:700;font-size:22px;margin-right:auto}
+.bar a{color:#fff;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.bar a:not(.name):hover{text-decoration:underline}
+.lang{display:flex;gap:4px}
+.lang button{font:inherit;font-weight:700;min-width:46px;min-height:44px;border:0;border-radius:8px;background:none;color:#fff;cursor:pointer}
+.lang button:hover{background:#ffffff26}
+.lang button[aria-pressed=true]{background:var(--yellow);color:#111}
+.say{padding-top:clamp(36px,5vw,68px);display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:20px 56px;align-items:end}
+.say p{font-size:20px;margin-top:20px}
+.get{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:64px;padding:12px 28px;border-radius:12px;background:var(--yellow);color:#111;font-weight:700;font-size:21px;line-height:1.2;text-decoration:none}
+.get:hover{background:#f3ff4d}
+.get svg{flex:none}
+.small{font-size:16px!important;margin-top:12px!important}
+
+.voice{position:relative;margin-top:36px}
+.bars{display:flex;align-items:flex-end;gap:clamp(2px,.45vw,7px);height:clamp(190px,27vw,320px)}
+.bars i{flex:1;border-radius:6px 6px 0 0;background:var(--orange);transition:height .18s}
+.bars i.ok{background:var(--green)}
+.limit{position:absolute;left:0;right:0;bottom:45%;border-top:3px dashed #fff}
+.limit span{position:absolute;left:max(5vw,16px,env(safe-area-inset-left,0px));bottom:6px;font-weight:700;background:var(--deep);padding:2px 10px;border-radius:6px}
+.knob{background:#2c0f48;color:#fff;padding-block:16px}
+.knob .in{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px}
+.knob input{flex:1 1 220px;height:44px;accent-color:var(--yellow);cursor:pointer}
+.knob output{font-weight:700;flex:0 1 330px}
+
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:32px 60px;align-items:center}
+.ex+.ex{margin-top:clamp(56px,8vw,104px)}
+.ex:nth-of-type(even){grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.ex:nth-of-type(even) figure{order:-1}
+figure{margin:0}
+figure img{border:4px solid var(--line);border-radius:14px;width:100%}
+figcaption{font-size:15px;margin-top:10px}
+ul{margin:18px 0 0;padding-left:22px}li+li{margin-top:8px}
+.key{font-weight:700;padding:1px 9px;border-radius:6px;color:#111;white-space:nowrap}
+
+.soft{background:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px}
+.facts p{margin-top:8px}
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr);gap:24px 60px}
+blockquote{margin:0;font-size:clamp(20px,2.1vw,25px);line-height:1.45}
+blockquote p{margin:0 0 16px}
+.load{background:var(--deep);color:#fff}
+.load .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:36px 64px;align-items:start}
+.load .get{margin-top:28px}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}
+ol li{counter-increment:n;position:relative;padding-left:62px}
+ol li+li{margin-top:26px}
+ol li::before{content:counter(n);position:absolute;left:0;top:0;width:42px;height:42px;border-radius:50%;background:var(--yellow);color:#111;font-weight:700;font-size:21px;display:grid;place-items:center}
+ol p{margin-top:4px}
+code{font:14px/1.5 Consolas,monospace;overflow-wrap:anywhere}
+details{border-bottom:2px solid var(--line)}
+summary{font-weight:700;font-size:20px;padding:18px 0;cursor:pointer}
+details p{margin:0 0 20px;max-width:72ch}
+.faq{margin-top:22px}
+footer{background:#2c0f48;color:#fff;font-size:16px}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 32px}
+footer p{flex:1 1 100%;margin:0;max-width:none}
+footer a{min-height:44px;display:flex;align-items:center}
+@media(max-width:860px){.say,.ex,.ex:nth-of-type(even),.story,.load .two{grid-template-columns:minmax(0,1fr)}.ex:nth-of-type(even) figure{order:0}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.facts{grid-template-columns:minmax(0,1fr)}.bar a:not(.name){display:none}.get{width:100%}.bars i:nth-child(even){display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.bars i{transition:none}}
+</style>
+
+<header class="top">
+ <div class="band" style="padding-block:0"><div class="in">
+  <nav class="bar" aria-label="ParkinsonAide">
+   <a class="name" href="#top">ParkinsonAide</a>
+   <a href="#exercices" data-t="navEx">Exercices</a>
+   <a href="#telecharger" data-t="navGet">Télécharger</a>
+   <a href="#questions" data-t="navFaq">Questions</a>
+   <div class="lang" id="lang">
+    <button type="button" data-l="fr" lang="fr" aria-label="Français" aria-pressed="true">FR</button>
+    <button type="button" data-l="nl" lang="nl" aria-label="Nederlands" aria-pressed="false">NL</button>
+    <button type="button" data-l="de" lang="de" aria-label="Deutsch" aria-pressed="false">DE</button>
+    <button type="button" data-l="en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+   </div>
+  </nav>
+  <div class="say" id="top">
+   <div>
+    <h1 data-t="h1">Entraînez votre voix chez vous</h1>
+    <p data-t="lead">ParkinsonAide est une application Windows gratuite pour les personnes atteintes de la maladie de Parkinson. Elle vous montre si vous parlez assez fort et quels mots ont été compris.</p>
+   </div>
+   <div>
+    <a class="get" href="https://github.com/cyberjunkiefr/pyParkinson/releases/download/v1.1.604/ParkinsonAide-Setup-1.1.604.exe"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3v13M7 11l6 6 6-6M4 23h18"/></svg><span data-t="get">Télécharger pour Windows</span></a>
+    <p class="small" data-t="meta">Version 1.1.604, 97 Mo, Windows 10 et 11</p>
+   </div>
+  </div>
+ </div></div>
+ <div class="voice">
+  <div class="bars" id="bars" aria-hidden="true"></div>
+  <div class="limit"><span data-t="limit">Assez fort</span></div>
+ </div>
+</header>
+<div class="band knob"><div class="in">
+ <label for="vol" data-t="vol">Essayez : changez le volume de la voix</label>
+ <input id="vol" type="range" min="15" max="100" value="82">
+ <output id="say" for="vol"></output>
+</div></div>
+
+<main>
+<section class="band" id="exercices"><div class="in">
+ <article class="ex">
+  <div>
+   <h2 data-t="e1">Tenez le « A », assez fort</h2>
+   <p data-t="e1p">L'exercice 1 travaille le volume et le ton de la voix, en séries de 10 répétitions. Un compte à rebours vous laisse le temps d'inspirer.</p>
+   <ul>
+    <li data-t="e1a">Tenez le son, montez le ton ou descendez-le.</li>
+    <li data-t="e1b"><span class="key" style="background:#3fce63">Vert</span> : votre voix est assez forte.</li>
+    <li data-t="e1c"><span class="key" style="background:#ffa51f">Orange</span> : essayez de parler plus fort.</li>
+   </ul>
+  </div>
+  <figure><img data-img="ex1" src="img/ex1-fr.webp" width="1100" height="780" alt=""><figcaption data-t="cap1">L'exercice 1 pendant la tenue du son (exemple).</figcaption></figure>
+ </article>
+ <article class="ex">
+  <div>
+   <h2 data-t="e2">Lisez une phrase, voyez ce qui a été compris</h2>
+   <p data-t="e2p">Dans l'exercice 2, vous lisez une phrase à voix haute. L'application écrit ce qu'elle a entendu et vous donne un score.</p>
+   <ul>
+    <li data-t="e2a">Les mots manqués sont soulignés en rouge.</li>
+    <li data-t="e2b">Vous pouvez réécouter votre enregistrement.</li>
+    <li data-t="e2c">Quatre gros boutons, ou les flèches du clavier.</li>
+   </ul>
+  </div>
+  <figure><img data-img="ex2" src="img/ex2-fr.webp" width="1100" height="1040" loading="lazy" alt=""><figcaption data-t="cap2">L'exercice 2 avec un mot mal compris (exemple).</figcaption></figure>
+ </article>
+</div></section>
+
+<section class="band soft"><div class="in facts">
+ <div><h3 data-t="f1">Votre voix reste chez vous</h3><p data-t="f1p">Les enregistrements sont analysés sur votre ordinateur et ne le quittent jamais.</p></div>
+ <div><h3 data-t="f2">Sans Internet</h3><p data-t="f2p">La connexion ne sert qu'au premier démarrage, pour télécharger la reconnaissance vocale.</p></div>
+ <div><h3 data-t="f3">Quatre langues</h3><p data-t="f3p">Français, néerlandais, allemand et anglais, pour l'écran comme pour l'écoute.</p></div>
+ <div><h3 data-t="f4">Gratuite et open source</h3><p data-t="f4p">Pas d'abonnement ni de compte. Le code est public, sous licence Apache 2.0.</p></div>
+</div></section>
+
+<section class="band"><div class="in story">
+ <h2 data-t="why">Pourquoi j'ai créé cette application</h2>
+ <blockquote>
+  <p data-t="s1">Je suis à la retraite et j'ai la maladie de Parkinson. Début 2026, à l'établissement de santé de Quingey, j'ai appris la méthode LSVT LOUD, une technique d'orthophonie conçue pour cette maladie.</p>
+  <p data-t="s2">Elle m'a bien réussi. Mais, de retour chez moi, la liste d'attente pour un orthophoniste dépassait un an. J'ai donc entrepris de créer cette application.</p>
+  <strong>Roel Jaspers</strong>
+ </blockquote>
+</div></section>
+
+<section class="band load" id="telecharger"><div class="in two">
+ <div>
+  <h2 data-t="dl">Installez ParkinsonAide</h2>
+  <p data-t="dlp">Il vous faut un PC sous Windows 10 ou 11 et un microphone. Celui d'un ordinateur portable ou d'un casque convient ; le ReSpeaker <a href='https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-4-Mic-Array-With-Case-p-6490.html?sensecap_affiliate=dtqnYzt&amp;referring_service=link'>XVF3800</a> (lien affilié : je peux toucher une commission) est recommandé.</p>
+  <a class="get" href="https://github.com/cyberjunkiefr/pyParkinson/releases/download/v1.1.604/ParkinsonAide-Setup-1.1.604.exe" data-t="get">Télécharger pour Windows</a>
+  <p class="small" data-t="meta">Version 1.1.604, 97 Mo, Windows 10 et 11</p>
+  <p class="small"><a href="https://github.com/cyberjunkiefr/pyParkinson/releases" data-t="all">Toutes les versions</a></p>
+ </div>
+ <ol>
+  <li><h3 data-t="i1">Ouvrez le fichier téléchargé</h3><p data-t="i1p">L'installation ne demande pas de droits d'administrateur.</p></li>
+  <li><h3 data-t="i2">Si Windows affiche un avertissement</h3><p data-t="i2p">L'installateur n'est pas signé numériquement. Cliquez sur « Informations complémentaires », puis sur « Exécuter quand même ».</p></li>
+  <li><h3 data-t="i3">Laissez le premier démarrage se terminer</h3><p data-t="i3p">L'application télécharge la reconnaissance vocale (environ 460 Mo). Cela n'arrive qu'une fois.</p></li>
+ </ol>
+</div></section>
+
+<section class="band" id="questions"><div class="in">
+ <h2 data-t="faq">Questions fréquentes</h2>
+ <div class="faq">
+  <details open><summary data-t="q1">Est-ce que cela remplace l'orthophoniste ?</summary><p data-t="a1">Non. ParkinsonAide est une aide à l'entraînement, pas un dispositif médical. Elle accompagne le travail de l'orthophoniste entre les séances. Arrêtez si vous avez mal à la gorge ou si votre voix devient rauque, et parlez-en à votre orthophoniste.</p></details>
+  <details><summary data-t="q2">Est-ce vraiment gratuit ?</summary><p data-t="a2">Oui, les deux exercices sont gratuits et sans limite. L'écran d'accueil propose un don. Après un don, les menus pour créer, modifier et enregistrer des phrases dans l'application apparaissent. Sans don, vous pouvez toujours ouvrir votre propre fichier texte, avec une phrase par ligne.</p></details>
+  <details><summary data-t="q3">Un score bas veut-il dire que j'ai mal parlé ?</summary><p data-t="a3">Pas toujours. La reconnaissance vocale se trompe aussi, et une phrase courte fait vite baisser le score. Réécoutez votre enregistrement et regardez l'évolution au fil des jours.</p></details>
+  <details><summary data-t="q4">Y a-t-il une version pour Mac, téléphone ou tablette ?</summary><p data-t="a4">Non, l'application fonctionne uniquement sous Windows 10 et 11.</p></details>
+  <details><summary data-t="q5">Comment vérifier le fichier téléchargé ?</summary><p><span data-t="a5">Comparez son empreinte SHA-256 avec celle-ci :</span><br><code>e27d48d9fc166ffcaa27d502321c560a5f857b8a8a553f3b34513552ebd8c237</code></p></details>
+ </div>
+</div></section>
+</main>
+
+<footer class="band" style="padding-block:32px"><div class="in">
+ <a href="https://ko-fi.com/s/7222b36c71" data-t="give">Faire un don</a>
+ <a href="https://github.com/cyberjunkiefr/pyParkinson" data-t="src">Code source</a>
+ <a id="man" href="https://github.com/cyberjunkiefr/pyParkinson/blob/main/guide/GUIDE_FR.md" data-t="guide">Guide d'utilisation</a>
+ <a href="mailto:info@jaspersengineering.fr">info@jaspersengineering.fr</a>
+ <p>© 2026 Roel Jaspers. <span data-t="legal">Licence Apache 2.0. ParkinsonAide n'est pas un dispositif médical.</span></p>
+</div></footer>
+
+<script>
+{
+const T={
+nl:{navEx:"Oefeningen",navGet:"Downloaden",navFaq:"Vragen",h1:"Train uw stem thuis",
+lead:"ParkinsonAide is een gratis Windows-app voor mensen met de ziekte van Parkinson. De app laat zien of u luid genoeg spreekt en welke woorden zijn verstaan.",
+get:"Downloaden voor Windows",meta:"Versie 1.1.604, 97 MB, Windows 10 en 11",limit:"Luid genoeg",vol:"Probeer het: verander het volume van de stem",
+e1:"Houd de „A” luid genoeg aan",e1p:"Oefening 1 traint het volume en de toonhoogte van de stem, in reeksen van 10 herhalingen. Door de aftelling hebt u tijd om in te ademen.",
+e1a:"Houd de toon aan, ga omhoog of ga omlaag.",e1b:'<span class="key" style="background:#3fce63">Groen</span>: uw stem is luid genoeg.',e1c:'<span class="key" style="background:#ffa51f">Oranje</span>: probeer luider te spreken.',cap1:"Oefening 1 tijdens het aanhouden (voorbeeld).",
+e2:"Lees een zin en zie wat is verstaan",e2p:"In oefening 2 leest u een zin hardop voor. De app schrijft op wat hij heeft gehoord en geeft een score.",
+e2a:"Gemiste woorden worden rood onderstreept.",e2b:"U kunt uw opname terugluisteren.",e2c:"Vier grote knoppen, of de pijltjestoetsen.",cap2:"Oefening 2 met een woord dat niet goed is verstaan (voorbeeld).",
+f1:"Uw stem blijft bij u thuis",f1p:"Opnamen worden op uw eigen computer verwerkt en verlaten die nooit.",f2:"Zonder internet",f2p:"Alleen bij de eerste start is internet nodig, om de spraakherkenning te downloaden.",
+f3:"Vier talen",f3p:"Frans, Nederlands, Duits en Engels, voor het scherm en voor het luisteren.",f4:"Gratis en open source",f4p:"Geen abonnement en geen account. De code is openbaar, onder de Apache 2.0-licentie.",
+why:"Waarom ik deze app heb gemaakt",s1:"Ik ben met pensioen en heb de ziekte van Parkinson. Begin 2026 leerde ik in de zorginstelling van Quingey (Frankrijk) de LSVT LOUD-methode, een logopedische techniek die voor deze ziekte is ontwikkeld.",
+s2:"De methode werkte goed voor mij. Maar eenmaal thuis was de wachtlijst voor een logopedist langer dan een jaar. Daarom ben ik deze app gaan maken.",
+dl:"Installeer ParkinsonAide",dlp:"U hebt een pc met Windows 10 of 11 en een microfoon nodig. Die van een laptop of headset werkt ook; de ReSpeaker <a href='https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-4-Mic-Array-With-Case-p-6490.html?sensecap_affiliate=dtqnYzt&amp;referring_service=link'>XVF3800</a> (affiliatelink: ik kan een commissie ontvangen) wordt aanbevolen.",all:"Alle versies",
+i1:"Open het gedownloade bestand",i1p:"Voor de installatie zijn geen beheerdersrechten nodig.",i2:"Als Windows een waarschuwing toont",i2p:"Het installatieprogramma is niet digitaal ondertekend. Klik op „Meer informatie” en daarna op „Toch uitvoeren”.",
+i3:"Laat de eerste start afronden",i3p:"De app downloadt de spraakherkenning (ongeveer 460 MB). Dat gebeurt maar één keer.",
+faq:"Veelgestelde vragen",q1:"Vervangt dit de logopedist?",a1:"Nee. ParkinsonAide is een oefenhulpmiddel en geen medisch hulpmiddel. Het ondersteunt het werk van de logopedist tussen de sessies. Stop als u keelpijn krijgt of als uw stem schor wordt, en bespreek dat met uw logopedist.",
+q2:"Is het echt gratis?",a2:"Ja, beide oefeningen zijn gratis en onbeperkt te gebruiken. Het startscherm vraagt om een donatie. Na een donatie verschijnen de menu's om in de app zinnen te maken, te bewerken en op te slaan. Zonder donatie kunt u altijd uw eigen tekstbestand openen, met één zin per regel.",
+q3:"Betekent een lage score dat ik slecht heb gesproken?",a3:"Niet altijd. De spraakherkenning maakt ook fouten, en bij een korte zin daalt de score snel. Luister uw opname terug en kijk hoe het in de loop van de dagen gaat.",
+q4:"Is er een versie voor Mac, telefoon of tablet?",a4:"Nee, de app werkt alleen op Windows 10 en 11.",q5:"Hoe controleer ik het gedownloade bestand?",a5:"Vergelijk de SHA-256-code met deze:",
+give:"Doneren",src:"Broncode",guide:"Gebruikershandleiding",legal:"Apache 2.0-licentie. ParkinsonAide is geen medisch hulpmiddel.",
+ok:"Groen: luid genoeg",no:"Oranje: probeer luider"},
+de:{navEx:"Übungen",navGet:"Herunterladen",navFaq:"Fragen",h1:"Trainieren Sie Ihre Stimme zu Hause",
+lead:"ParkinsonAide ist eine kostenlose Windows-App für Menschen mit Parkinson. Sie zeigt Ihnen, ob Sie laut genug sprechen und welche Wörter verstanden wurden.",
+get:"Für Windows herunterladen",meta:"Version 1.1.604, 97 MB, Windows 10 und 11",limit:"Laut genug",vol:"Probieren Sie es aus: Ändern Sie die Lautstärke",
+e1:"Halten Sie das „A“ laut genug",e1p:"Übung 1 trainiert Lautstärke und Tonhöhe der Stimme, in Serien von 10 Wiederholungen. Der Countdown gibt Ihnen Zeit zum Einatmen.",
+e1a:"Halten Sie den Ton, gehen Sie nach oben oder nach unten.",e1b:'<span class="key" style="background:#3fce63">Grün</span>: Ihre Stimme ist laut genug.',e1c:'<span class="key" style="background:#ffa51f">Orange</span>: Versuchen Sie, lauter zu sprechen.',cap1:"Übung 1 während des Haltens (Beispiel).",
+e2:"Lesen Sie einen Satz und sehen Sie, was verstanden wurde",e2p:"In Übung 2 lesen Sie einen Satz laut vor. Die App schreibt auf, was sie gehört hat, und gibt ein Ergebnis aus.",
+e2a:"Nicht erkannte Wörter werden rot unterstrichen.",e2b:"Sie können Ihre Aufnahme anhören.",e2c:"Vier große Schaltflächen oder die Pfeiltasten.",cap2:"Übung 2 mit einem falsch verstandenen Wort (Beispiel).",
+f1:"Ihre Stimme bleibt bei Ihnen",f1p:"Aufnahmen werden auf Ihrem eigenen Computer verarbeitet und verlassen ihn nie.",f2:"Ohne Internet",f2p:"Nur beim ersten Start wird Internet benötigt, um die Spracherkennung herunterzuladen.",
+f3:"Vier Sprachen",f3p:"Französisch, Niederländisch, Deutsch und Englisch, für Anzeige und Spracherkennung.",f4:"Kostenlos und Open Source",f4p:"Kein Abonnement und kein Konto. Der Code ist öffentlich, unter der Apache-2.0-Lizenz.",
+why:"Warum ich diese App entwickelt habe",s1:"Ich bin im Ruhestand und habe Parkinson. Anfang 2026 lernte ich in der Gesundheitseinrichtung von Quingey (Frankreich) die LSVT-LOUD-Methode kennen, eine für diese Krankheit entwickelte logopädische Technik.",
+s2:"Sie hat mir gut geholfen. Doch wieder zu Hause war die Warteliste für die Logopädie länger als ein Jahr. Deshalb habe ich begonnen, diese App zu entwickeln.",
+dl:"ParkinsonAide installieren",dlp:"Sie brauchen einen PC mit Windows 10 oder 11 und ein Mikrofon. Das eines Laptops oder Headsets genügt; empfohlen wird das ReSpeaker <a href='https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-4-Mic-Array-With-Case-p-6490.html?sensecap_affiliate=dtqnYzt&amp;referring_service=link'>XVF3800</a> (Affiliate-Link: Ich erhalte eventuell eine Provision).",all:"Alle Versionen",
+i1:"Öffnen Sie die heruntergeladene Datei",i1p:"Für die Installation sind keine Administratorrechte nötig.",i2:"Falls Windows eine Warnung anzeigt",i2p:"Das Installationsprogramm ist nicht digital signiert. Klicken Sie auf „Weitere Informationen“ und dann auf „Trotzdem ausführen“.",
+i3:"Warten Sie den ersten Start ab",i3p:"Die App lädt die Spracherkennung herunter (etwa 460 MB). Das geschieht nur einmal.",
+faq:"Häufige Fragen",q1:"Ersetzt das die Logopädie?",a1:"Nein. ParkinsonAide ist eine Übungshilfe und kein Medizinprodukt. Die App unterstützt die logopädische Therapie zwischen den Sitzungen. Hören Sie auf, wenn der Hals schmerzt oder die Stimme heiser wird, und sprechen Sie in der Therapie darüber.",
+q2:"Ist das wirklich kostenlos?",a2:"Ja, beide Übungen sind kostenlos und unbegrenzt nutzbar. Der Startbildschirm bittet um eine Spende. Nach einer Spende erscheinen die Menüs, mit denen Sie Sätze in der App erstellen, bearbeiten und speichern können. Ohne Spende können Sie jederzeit eine eigene Textdatei mit einem Satz pro Zeile öffnen.",
+q3:"Heißt ein niedriges Ergebnis, dass ich schlecht gesprochen habe?",a3:"Nicht immer. Auch die Spracherkennung macht Fehler, und bei kurzen Sätzen sinkt das Ergebnis schnell. Hören Sie Ihre Aufnahme an und achten Sie auf die Entwicklung über mehrere Tage.",
+q4:"Gibt es eine Version für Mac, Handy oder Tablet?",a4:"Nein, die App läuft nur unter Windows 10 und 11.",q5:"Wie prüfe ich die heruntergeladene Datei?",a5:"Vergleichen Sie ihren SHA-256-Wert mit diesem:",
+give:"Spenden",src:"Quellcode",guide:"Benutzerhandbuch",legal:"Apache-2.0-Lizenz. ParkinsonAide ist kein Medizinprodukt.",
+ok:"Grün: laut genug",no:"Orange: Sprechen Sie lauter"},
+en:{navEx:"Exercises",navGet:"Download",navFaq:"Questions",h1:"Train your voice at home",
+lead:"ParkinsonAide is a free Windows app for people with Parkinson's disease. It shows you whether you are speaking loudly enough and which words were understood.",
+get:"Download for Windows",meta:"Version 1.1.604, 97 MB, Windows 10 and 11",limit:"Loud enough",vol:"Try it: change how loud the voice is",
+e1:"Hold the “A”, loud enough",e1p:"Exercise 1 trains the loudness and pitch of your voice, in series of 10 repetitions. A countdown gives you time to breathe in.",
+e1a:"Hold the sound, slide it up or slide it down.",e1b:'<span class="key" style="background:#3fce63">Green</span>: your voice is loud enough.',e1c:'<span class="key" style="background:#ffa51f">Orange</span>: try to speak louder.',cap1:"Exercise 1 while holding the sound (example).",
+e2:"Read a sentence and see what was understood",e2p:"In exercise 2 you read a sentence aloud. The app writes down what it heard and gives you a score.",
+e2a:"Missed words are underlined in red.",e2b:"You can play back your recording.",e2c:"Four large buttons, or the arrow keys.",cap2:"Exercise 2 with one misunderstood word (example).",
+f1:"Your voice stays with you",f1p:"Recordings are processed on your own computer and never leave it.",f2:"Works offline",f2p:"Internet is only needed the first time you start the app, to download the speech recognition.",
+f3:"Four languages",f3p:"French, Dutch, German and English, on screen and for listening.",f4:"Free and open source",f4p:"No subscription and no account. The code is public, under the Apache 2.0 licence.",
+why:"Why I made this app",s1:"I am retired and have Parkinson's disease. In early 2026, at the Quingey healthcare facility in France, I learned the LSVT LOUD method, a speech therapy technique designed for this disease.",
+s2:"It worked well for me. But when I returned home, the waiting list for a speech therapist was over a year long. So I set out to create this app.",
+dl:"Install ParkinsonAide",dlp:"You need a PC with Windows 10 or 11 and a microphone. The one in a laptop or headset will do; the ReSpeaker <a href='https://www.seeedstudio.com/ReSpeaker-XVF3800-USB-4-Mic-Array-With-Case-p-6490.html?sensecap_affiliate=dtqnYzt&amp;referring_service=link'>XVF3800</a> (affiliate link: I may earn a commission) is recommended.",all:"All versions",
+i1:"Open the downloaded file",i1p:"You don't need administrator rights to install it.",i2:"If Windows shows a warning",i2p:"The installer is not digitally signed. Click “More info”, then “Run anyway”.",
+i3:"Let the first start finish",i3p:"The app downloads the speech recognition (about 460 MB). This happens only once.",
+faq:"Common questions",q1:"Does this replace a speech therapist?",a1:"No. ParkinsonAide is a practice aid, not a medical device. It supports the therapist's work between sessions. Stop if your throat hurts or your voice becomes hoarse, and talk to your speech therapist about it.",
+q2:"Is it really free?",a2:"Yes, both exercises are free, with no limits. The start screen asks for a donation. After a donation, the menus for creating, editing and saving sentences in the app appear. Without one, you can still open your own text file with one sentence per line.",
+q3:"Does a low score mean I spoke badly?",a3:"Not always. Speech recognition makes mistakes too, and a short sentence lowers the score quickly. Play back your recording and look at how things change over several days.",
+q4:"Is there a version for Mac, phone or tablet?",a4:"No, the app only runs on Windows 10 and 11.",q5:"How do I check the downloaded file?",a5:"Compare its SHA-256 checksum with this one:",
+give:"Donate",src:"Source code",guide:"User guide",legal:"Apache 2.0 licence. ParkinsonAide is not a medical device.",
+ok:"Green: loud enough",no:"Orange: try speaking louder"}};
+const $=q=>document.querySelectorAll(q),bars=document.getElementById('bars'),vol=document.getElementById('vol'),say=document.getElementById('say');
+// Le français est écrit dans la page ; on le relit pour pouvoir y revenir.
+T.fr={ok:"Vert : assez fort",no:"Orange : essayez plus fort"};
+$('[data-t]').forEach(e=>T.fr[e.dataset.t]??=e.innerHTML);
+let lang='fr';
+const N=56,shape=Array.from({length:N},(_,i)=>{const x=i/(N-1);return Math.min(1,x*7+.12,(1-x)*5+.1)*(.86+.09*Math.sin(i*1.7)+.05*Math.sin(i*.6))});
+bars.innerHTML='<i></i>'.repeat(N);
+function draw(){const v=+vol.value;[...bars.children].forEach((b,i)=>{const h=shape[i]*v;b.style.height=h+'%';b.className=h>45?'ok':''});
+ say.textContent=T[lang][v>54?'ok':'no'];vol.setAttribute('aria-valuetext',say.textContent)}
+function set(l){lang=l;document.documentElement.lang=l;
+ $('[data-t]').forEach(e=>e.innerHTML=T[l][e.dataset.t]);
+ $('[data-img]').forEach(e=>{e.src=`img/${e.dataset.img}-${l}.webp`;e.alt=e.nextElementSibling.textContent});
+ $('#lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ document.getElementById('man').href=`https://github.com/cyberjunkiefr/pyParkinson/blob/main/guide/GUIDE_${l.toUpperCase()}.md`;draw()}
+document.getElementById('lang').addEventListener('click',e=>{const l=e.target.dataset.l;if(!l)return;set(l);try{localStorage.setItem('lang',l)}catch{}});
+vol.addEventListener('input',draw);
+let first=location.hash.slice(1);
+if(!T[first]){try{first=localStorage.getItem('lang')}catch{}}
+if(!T[first])first=(navigator.languages||[]).map(x=>x.slice(0,2)).find(x=>T[x])||'fr';
+set(first);
+}
+</script>
+</html>
