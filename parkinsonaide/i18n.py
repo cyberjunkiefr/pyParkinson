@@ -94,7 +94,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_large-v3": "Très précis (large-v3)",
         # Conseils
         "tips": (
-            "Exercice selon la méthode « LSVT LOUD », conçue pour la maladie de Parkinson.<br><br>"
+            "Exercice inspiré de l'entraînement vocal intensif, sans lien avec LSVT Global.<br><br>"
             "<b>Conseils pour l'exercice</b><br>"
             "• Inspirez bien avant chaque phrase.<br>"
             "• Parlez plus fort que d'habitude : ce qui vous semble « trop fort » est souvent juste le bon volume.<br>"
@@ -232,7 +232,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Nauwkeurig (medium)",
         "model_large-v3": "Zeer nauwkeurig (large-v3)",
         "tips": (
-            "Oefening volgens de „LSVT LOUD”-methode, ontwikkeld voor de ziekte van Parkinson.<br><br>"
+            "Oefening geïnspireerd op intensieve stemtraining, niet verbonden aan LSVT Global.<br><br>"
             "<b>Tips voor de oefening</b><br>"
             "• Adem goed in voor elke zin.<br>"
             "• Spreek luider dan gewoonlijk: wat u „te luid” vindt, is vaak precies het juiste volume.<br>"
@@ -364,7 +364,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Genau (medium)",
         "model_large-v3": "Sehr genau (large-v3)",
         "tips": (
-            "Übung nach der „LSVT LOUD“-Methode, die für Parkinson entwickelt wurde.<br><br>"
+            "Übung nach dem Vorbild intensiven Stimmtrainings, ohne Verbindung zu LSVT Global.<br><br>"
             "<b>Tipps für die Übung</b><br>"
             "• Atmen Sie vor jedem Satz tief ein.<br>"
             "• Sprechen Sie lauter als gewohnt: Was Ihnen „zu laut“ vorkommt, ist oft genau die richtige Lautstärke.<br>"
@@ -496,7 +496,7 @@ TEXTS: dict[str, dict[str, str]] = {
         "model_medium": "Accurate (medium)",
         "model_large-v3": "Very accurate (large-v3)",
         "tips": (
-            "Exercise for the “LSVT LOUD” method, designed for Parkinson's disease.<br><br>"
+            "Exercise inspired by intensive voice training, not affiliated with LSVT Global.<br><br>"
             "<b>Tips for the exercise</b><br>"
             "• Take a good breath before each sentence.<br>"
             "• Speak louder than usual: what feels “too loud” is often just the right volume.<br>"
